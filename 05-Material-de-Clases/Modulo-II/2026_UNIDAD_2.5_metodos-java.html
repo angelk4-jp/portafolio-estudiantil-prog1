@@ -1,3 +1,526 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Unidad 2.5 - Metodos en Java</title></head>
-<body><h1>Unidad 2.5 - Metodos en Java</h1><p>Material de clase (reemplazar por el archivo original proporcionado por el profesor).</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Métodos en Java</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0d1526;
+  --navy:#122036;
+  --navy-panel:#16243e;
+  --navy-line:#22335a;
+  --orange:#e8792f;
+  --orange-soft:#f0a15f;
+  --cream:#eee9df;
+  --slate:#8ea0c2;
+  --slate-dim:#5b6b8c;
+  --ok:#5fbf8f;
+  --bad:#e2665c;
+  font-size:16px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--navy-deep);
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.mono,.nav-label,.badge,button{font-family:'Space Grotesk',sans-serif;}
+code,pre,.code-block,.tag{font-family:'JetBrains Mono',monospace;}
+
+/* layout */
+.app{display:flex; min-height:100vh;}
+.rail{
+  width:250px; flex-shrink:0;
+  background:var(--navy);
+  border-right:1px solid var(--navy-line);
+  padding:28px 18px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{font-size:.95rem; color:var(--orange-soft); font-weight:600; margin-bottom:4px;}
+.brand-sub{font-size:.75rem; color:var(--slate-dim); margin-bottom:26px; line-height:1.4;}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+.step-btn{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:left; background:none; border:none; color:var(--slate);
+  padding:10px 10px; border-radius:8px; cursor:pointer; font-size:.85rem;
+  font-family:'Inter',sans-serif; font-weight:500;
+  transition:background .15s, color .15s;
+}
+.step-btn .num{font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--slate-dim); width:34px; flex-shrink:0;}
+.step-btn:hover{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active .num{color:var(--orange);}
+.step-btn.done .num::after{content:'✓'; margin-left:3px; color:var(--ok);}
+.rail-progress{margin-top:22px; padding-top:16px; border-top:1px solid var(--navy-line);}
+.bar{height:4px; background:var(--navy-line); border-radius:2px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--orange); width:0%; transition:width .3s;}
+.rail-progress span{font-size:.7rem; color:var(--slate-dim); display:block; margin-top:6px;}
+
+.main{flex:1; min-width:0; padding:44px 56px 90px; max-width:900px;}
+.eyebrow{color:var(--orange); font-size:.8rem; font-weight:600; letter-spacing:.02em; margin:0 0 8px;}
+h1.title{font-size:2.1rem; margin:0 0 6px; line-height:1.15;}
+.subtitle{color:var(--slate); font-size:1rem; max-width:64ch; margin:0 0 30px; line-height:1.55;}
+
+.level-tabs{display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap;}
+.level-tab{
+  padding:7px 14px; border-radius:20px; border:1px solid var(--navy-line);
+  background:transparent; color:var(--slate); font-size:.8rem; cursor:pointer;
+  font-family:'Inter',sans-serif; font-weight:500;
+}
+.level-tab.active{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+.prose{color:#d9d4c8; line-height:1.7; font-size:.98rem; margin-bottom:16px;}
+.prose strong{color:var(--cream);}
+.prose ul{padding-left:20px; margin:10px 0;}
+.prose li{margin-bottom:6px;}
+
+.code-block{
+  background:#0a1120; border:1px solid var(--navy-line); border-radius:10px;
+  padding:16px 18px; margin:18px 0; overflow-x:auto; font-size:.84rem; line-height:1.6;
+  color:#c8d4ea; white-space:pre;
+}
+.code-block .cm{color:#5b6b8c;}
+.code-block .kw{color:var(--orange-soft);}
+.code-block .ty{color:#7fb3e8;}
+.code-block .st{color:#a8d18d;}
+
+.callout{
+  border-left:3px solid var(--orange); background:var(--navy-panel);
+  padding:12px 16px; border-radius:0 8px 8px 0; margin:18px 0; font-size:.88rem; color:#d9d4c8;
+}
+.callout b{color:var(--orange-soft);}
+
+.qa{
+  margin-top:34px; border-top:1px solid var(--navy-line); padding-top:24px;
+}
+.qa-label{color:var(--slate-dim); font-size:.75rem; font-weight:600; margin-bottom:12px;}
+.q-block{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.q-text{font-size:.95rem; margin-bottom:14px; color:var(--cream);}
+.q-opts{display:flex; flex-direction:column; gap:8px;}
+.opt{
+  text-align:left; padding:10px 14px; border-radius:8px; border:1px solid var(--navy-line);
+  background:var(--navy); color:var(--cream); font-size:.88rem; cursor:pointer; font-family:'Inter',sans-serif;
+}
+.opt:hover{border-color:var(--slate-dim);}
+.opt.correct{border-color:var(--ok); background:rgba(95,191,143,.12); color:var(--ok);}
+.opt.wrong{border-color:var(--bad); background:rgba(226,102,92,.12); color:var(--bad);}
+.opt[disabled]{cursor:default;}
+.q-fb{margin-top:12px; font-size:.85rem; color:var(--slate); display:none;}
+.q-fb.show{display:block;}
+
+.practice-open{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.practice-open textarea{
+  width:100%; min-height:80px; background:var(--navy-deep); color:var(--cream);
+  border:1px solid var(--navy-line); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace;
+  font-size:.82rem; resize:vertical;
+}
+.practice-open .hint-btn{margin-top:8px; background:none; border:none; color:var(--orange-soft); font-size:.8rem; cursor:pointer; padding:0;}
+.hint-text{margin-top:8px; font-size:.83rem; color:var(--slate); display:none;}
+.hint-text.show{display:block;}
+
+.nav-bottom{display:flex; justify-content:space-between; margin-top:40px;}
+.nav-btn{
+  padding:11px 20px; border-radius:8px; border:1px solid var(--navy-line); background:var(--navy-panel);
+  color:var(--cream); font-size:.85rem; cursor:pointer; font-weight:500;
+}
+.nav-btn.primary{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+.nav-btn:disabled{opacity:.35; cursor:default;}
+
+/* final quiz */
+.quiz-score{font-size:2.2rem; font-weight:700; color:var(--orange); margin-bottom:4px;}
+.quiz-progress{color:var(--slate-dim); font-size:.85rem; margin-bottom:24px;}
+
+@media (max-width: 860px){
+  .app{flex-direction:column;}
+  .rail{width:100%; height:auto; position:relative; padding:16px; overflow-x:auto;}
+  .steps{flex-direction:row; overflow-x:auto;}
+  .step-btn{white-space:nowrap;}
+  .rail-progress{display:none;}
+  .main{padding:30px 20px 60px; max-width:100%;}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="brand">MÉTODOS · JAVA</div>
+    <div class="brand-sub">Unidad 2.5 — Programación I<br>De cero a experto</div>
+    <ul class="steps" id="steps"></ul>
+    <div class="rail-progress">
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <span id="progressLabel">0% completado</span>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const TOPICS = [
+{
+  id:'2.5.1', title:'Declaración de métodos',
+  subtitle:'La forma en que le decimos a Java "aquí hay un bloque de código con nombre que puedes ejecutar cuando lo necesites".',
+  levels:{
+    principiante:`<p><strong>Piénsalo así:</strong> un método es una receta de cocina guardada con un nombre. En vez de escribir los mismos pasos una y otra vez, escribes la receta una sola vez y luego solo dices su nombre para "cocinarla" cuando quieras.</p>
+    <p>En Java, toda receta (método) vive dentro de una clase, y tiene esta forma general:</p>`,
+    intermedio:`<p>Declarar un método significa definir su <strong>firma</strong> (modificador, tipo de retorno, nombre, parámetros) y su <strong>cuerpo</strong> (lo que hace). Java es un lenguaje de tipado estático: cada pieza de la firma debe declararse explícitamente.</p>`,
+    experto:`<p>La firma de un método (nombre + lista de tipos de parámetros, sin el tipo de retorno) es lo que el compilador usa para resolver llamadas en tiempo de compilación (enlace estático) y para distinguir sobrecargas. El tipo de retorno y los modificadores no forman parte de la firma a efectos de sobrecarga, aunque sí afectan el enlace/overriding.</p>`
+  },
+  code:`<span class="cm">// estructura general de un método</span>
+<span class="kw">modificadorDeAcceso</span> <span class="kw">[static]</span> <span class="ty">tipoDeRetorno</span> nombreDelMetodo(<span class="ty">tipo</span> parametro1, <span class="ty">tipo</span> parametro2) {
+    <span class="cm">// cuerpo: instrucciones que se ejecutan</span>
+    <span class="kw">return</span> valor; <span class="cm">// solo si tipoDeRetorno no es void</span>
+}
+
+<span class="cm">// ejemplo concreto</span>
+<span class="kw">public static</span> <span class="ty">int</span> sumar(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+    <span class="ty">int</span> resultado = a + b;
+    <span class="kw">return</span> resultado;
+}
+
+<span class="cm">// llamarlo desde main</span>
+<span class="ty">int</span> total = sumar(<span class="st">5</span>, <span class="st">3</span>); <span class="cm">// total vale 8</span>`,
+  callout:'Convención de nombres en Java: los métodos se escriben en <b>camelCase</b>, empezando con minúscula y usualmente como un verbo: <code>calcularPromedio()</code>, <code>imprimirFactura()</code>.',
+  quiz:{q:'¿Cuál de las siguientes es una declaración de método válida en Java?',
+    opts:['int calcular(a, b) { return a+b; }','public static int calcular(int a, int b) { return a+b; }','method calcular(int a, int b) return a+b;','public int calcular(int a, int b);  { return a+b; }'],
+    correct:1,
+    fb:'Correcto: cada parámetro necesita su propio tipo declarado, y el cuerpo va en llaves sin punto y coma después de la firma.'}
+},
+{
+  id:'2.5.2', title:'Paso de parámetros',
+  subtitle:'Por valor y por referencia: qué le llega realmente al método cuando lo invocas.',
+  levels:{
+    principiante:`<p>Cuando llamas a un método y le pasas datos, Java <strong>siempre copia</strong> lo que le pasas. Nunca le entrega la variable original, sino una copia. Eso se llama <strong>paso por valor</strong>, y es la única forma en que Java pasa parámetros.</p>
+    <p>La confusión típica: con objetos (como arreglos o clases), la "copia" es del número que apunta al objeto, no del objeto en sí. Por eso a veces parece que el método sí modifica el original.</p>`,
+    intermedio:`<p>Para <strong>tipos primitivos</strong> (int, double, boolean, char...) se copia el valor puro: cambiar el parámetro dentro del método no afecta la variable original.</p>
+    <p>Para <strong>tipos de referencia</strong> (objetos, arreglos) se copia la <em>referencia</em> (la dirección en memoria). El método recibe una copia de esa referencia, pero ambas copias apuntan al mismo objeto en memoria — por eso modificar el <em>contenido</em> del objeto sí se refleja afuera, aunque reasignar la referencia dentro del método no.</p>`,
+    experto:`<p>Java es estrictamente <strong>pass-by-value</strong>, incluso para objetos: lo que se copia es el valor de la variable de referencia (un puntero/handle gestionado por la JVM), nunca el objeto del heap ni un alias verdadero a la variable original. Esto explica por qué reasignar el parámetro dentro del método (<code>obj = new Objeto()</code>) no cambia lo que ve el llamador, mientras que mutar el estado del objeto referenciado (<code>obj.setX(1)</code>) sí. Java no tiene paso por referencia real como C++ (no hay operador <code>&amp;</code> para parámetros).</p>`
+  },
+  code:`<span class="cm">// PRIMITIVO: copia del valor, no afecta al original</span>
+<span class="kw">static void</span> duplicar(<span class="ty">int</span> n) { n = n * <span class="st">2</span>; }
+<span class="ty">int</span> x = <span class="st">5</span>;
+duplicar(x);
+<span class="cm">// x sigue siendo 5</span>
+
+<span class="cm">// OBJETO/ARREGLO: se copia la referencia, el contenido SÍ cambia</span>
+<span class="kw">static void</span> duplicarPrimero(<span class="ty">int</span>[] arr) { arr[<span class="st">0</span>] = arr[<span class="st">0</span>] * <span class="st">2</span>; }
+<span class="ty">int</span>[] datos = {<span class="st">5</span>, <span class="st">10</span>};
+duplicarPrimero(datos);
+<span class="cm">// datos[0] ahora es 10 — el arreglo original SÍ cambió</span>
+
+<span class="cm">// pero reasignar la referencia NO se propaga afuera</span>
+<span class="kw">static void</span> reemplazar(<span class="ty">int</span>[] arr) { arr = <span class="kw">new</span> <span class="ty">int</span>[]{<span class="st">99</span>}; }
+reemplazar(datos);
+<span class="cm">// datos sigue siendo {10, 10}, no {99}</span>`,
+  callout:'Regla mental: <b>"copio el valor, y si ese valor es una dirección, sigo llegando a la misma casa — pero no puedo cambiar la dirección postal del que me llamó."</b>',
+  quiz:{q:'¿Qué ocurre con datos después de llamar reemplazar(datos) en el ejemplo?',
+    opts:['datos pasa a ser {99}','datos sigue siendo {10, 10}','Se produce un error de compilación','datos se vuelve null'],
+    correct:1,
+    fb:'Correcto: reasignar el parámetro dentro del método solo cambia la copia local de la referencia, no la variable del llamador.'}
+},
+{
+  id:'2.5.3', title:'Tipo de retorno',
+  subtitle:'Qué entrega el método al terminar, y cómo eso obliga a su firma y a su uso.',
+  levels:{
+    principiante:`<p>El tipo de retorno es la respuesta que da el método cuando termina. Si un método suma dos números, probablemente "responda" con un número (<code>int</code>). Si un método solo imprime algo en pantalla y no necesita devolver nada, su tipo de retorno es <code>void</code> ("vacío").</p>`,
+    intermedio:`<p>Todo método <strong>no void</strong> debe terminar garantizando un <code>return valor;</code> en cada camino de ejecución posible — el compilador verifica esto estáticamente ("missing return statement" si falla). Un método <code>void</code> puede usar <code>return;</code> sin valor para salir anticipadamente, o simplemente no llevar return.</p>`,
+    experto:`<p>El análisis de alcanzabilidad ("definite assignment"/"reachability analysis") del compilador exige que cada ruta de control termine en un return o lance una excepción; de lo contrario es error de compilación. El tipo de retorno participa en covarianza en overriding (un método sobrescrito puede devolver un subtipo del tipo declarado en la superclase, desde Java 5) pero no participa en la resolución de sobrecarga.</p>`
+  },
+  code:`<span class="cm">// con valor de retorno</span>
+<span class="kw">static</span> <span class="ty">double</span> promedio(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+    <span class="kw">return</span> (a + b) / <span class="st">2.0</span>;
+}
+
+<span class="cm">// sin valor de retorno</span>
+<span class="kw">static void</span> saludar(<span class="ty">String</span> nombre) {
+    System.out.println(<span class="st">"Hola, "</span> + nombre);
+    <span class="kw">return</span>; <span class="cm">// opcional aquí, solo termina el método</span>
+}
+
+<span class="cm">// error de compilación: falta un return para el caso 'else'</span>
+<span class="kw">static</span> <span class="ty">int</span> clasificar(<span class="ty">int</span> n) {
+    <span class="kw">if</span> (n > <span class="st">0</span>) { <span class="kw">return</span> <span class="st">1</span>; }
+    <span class="cm">// falta return para n <= 0 → "missing return statement"</span>
+}`,
+  callout:'Un método puede devolver cualquier tipo: primitivo, objeto, arreglo, u otro objeto de una clase propia — el tipo de retorno declara un contrato que el compilador exige cumplir.',
+  quiz:{q:'¿Qué pasa si un método declarado como int no incluye un return en todas sus rutas posibles?',
+    opts:['Java lo compila y retorna 0 por defecto','El compilador lanza un error: "missing return statement"','Se lanza una excepción en tiempo de ejecución','Java retorna null'],
+    correct:1,
+    fb:'Correcto: es un error de compilación, detectado antes de ejecutar el programa.'}
+},
+{
+  id:'2.5.4', title:'Método especial: el constructor',
+  subtitle:'El método que se ejecuta automáticamente al crear un objeto con new.',
+  levels:{
+    principiante:`<p>Cuando creas un objeto con <code>new NombreDeClase(...)</code>, Java ejecuta automáticamente un método especial llamado <strong>constructor</strong>. Su trabajo es dejar el objeto recién nacido en un estado válido: asignar valores iniciales a sus atributos.</p>`,
+    intermedio:`<p>Un constructor <strong>tiene el mismo nombre que la clase</strong> y <strong>no tiene tipo de retorno</strong> (ni siquiera <code>void</code>). Si no escribes ningún constructor, Java te regala uno vacío ("constructor por defecto"). En cuanto escribes al menos uno, ese regalo desaparece.</p>`,
+    experto:`<p>Los constructores pueden encadenarse con <code>this(...)</code> (delegación entre constructores de la misma clase) y con <code>super(...)</code> (invocación explícita al constructor de la superclase, que debe ser la primera sentencia). Si no se invoca <code>super(...)</code> explícitamente, el compilador inserta una llamada implícita al constructor sin argumentos de la superclase — y si esta no existe, es error de compilación.</p>`
+  },
+  code:`<span class="kw">public class</span> Estudiante {
+    <span class="kw">private</span> <span class="ty">String</span> nombre;
+    <span class="kw">private</span> <span class="ty">int</span> carnet;
+
+    <span class="cm">// CONSTRUCTOR: mismo nombre que la clase, sin tipo de retorno</span>
+    <span class="kw">public</span> Estudiante(<span class="ty">String</span> nombre, <span class="ty">int</span> carnet) {
+        <span class="kw">this</span>.nombre = nombre;
+        <span class="kw">this</span>.carnet = carnet;
+    }
+
+    <span class="cm">// constructor adicional que delega en el anterior</span>
+    <span class="kw">public</span> Estudiante(<span class="ty">String</span> nombre) {
+        <span class="kw">this</span>(nombre, <span class="st">0</span>); <span class="cm">// this(...) debe ser la primera línea</span>
+    }
+}
+
+<span class="cm">// uso:</span>
+Estudiante e1 = <span class="kw">new</span> Estudiante(<span class="st">"Ana"</span>, <span class="st">1023</span>);
+Estudiante e2 = <span class="kw">new</span> Estudiante(<span class="st">"Luis"</span>); <span class="cm">// carnet queda en 0</span>`,
+  callout:'Diferencia clave con un método normal: el constructor <b>no se llama explícitamente</b> — se invoca solo mediante <code>new</code>, y nunca tiene tipo de retorno, ni siquiera <code>void</code>.',
+  quiz:{q:'¿Cuál de estas afirmaciones sobre los constructores en Java es correcta?',
+    opts:['Un constructor debe declarar void como tipo de retorno','Un constructor puede tener cualquier nombre','Un constructor tiene el mismo nombre que la clase y no declara tipo de retorno','Solo puede existir un constructor por clase'],
+    correct:2,
+    fb:'Correcto: el nombre debe coincidir con el de la clase, y no se declara ningún tipo de retorno (ni void).'}
+},
+{
+  id:'2.5.5', title:'Sobrecarga de métodos',
+  subtitle:'Varios métodos con el mismo nombre, distinguidos por su lista de parámetros.',
+  levels:{
+    principiante:`<p>La sobrecarga (<em>overloading</em>) permite tener varios métodos con el <strong>mismo nombre</strong> en una clase, siempre que tengan <strong>parámetros diferentes</strong> (distinta cantidad o distinto tipo). Java elige cuál usar según cómo lo llames.</p>`,
+    intermedio:`<p>Lo que distingue una sobrecarga de otra es su firma: número, tipo y orden de los parámetros. El tipo de retorno <strong>no</strong> es suficiente para diferenciar dos métodos — no puedes tener dos métodos con exactamente los mismos parámetros pero distinto tipo de retorno.</p>`,
+    experto:`<p>La resolución de sobrecarga en Java ocurre en tiempo de compilación en tres fases progresivas (JLS §15.12.2): primero busca coincidencia por subtipado sin autoboxing ni varargs; si falla, permite autoboxing/unboxing; si aún falla, permite varargs. Esto explica por qué una llamada con un <code>int</code> literal prefiere una sobrecarga con <code>int</code> sobre una con <code>Integer</code> o <code>int...</code>, incluso si ambas son técnicamente aplicables.</p>`
+  },
+  code:`<span class="kw">public class</span> Calculadora {
+    <span class="kw">static</span> <span class="ty">int</span> sumar(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+        <span class="kw">return</span> a + b;
+    }
+    <span class="cm">// sobrecarga: mismo nombre, distinto número de parámetros</span>
+    <span class="kw">static</span> <span class="ty">int</span> sumar(<span class="ty">int</span> a, <span class="ty">int</span> b, <span class="ty">int</span> c) {
+        <span class="kw">return</span> a + b + c;
+    }
+    <span class="cm">// sobrecarga: mismo nombre, distinto tipo de parámetro</span>
+    <span class="kw">static</span> <span class="ty">double</span> sumar(<span class="ty">double</span> a, <span class="ty">double</span> b) {
+        <span class="kw">return</span> a + b;
+    }
+}
+
+sumar(<span class="st">2</span>, <span class="st">3</span>);        <span class="cm">// usa sumar(int, int) → 5</span>
+sumar(<span class="st">2</span>, <span class="st">3</span>, <span class="st">4</span>);     <span class="cm">// usa sumar(int, int, int) → 9</span>
+sumar(<span class="st">2.5</span>, <span class="st">1.5</span>);   <span class="cm">// usa sumar(double, double) → 4.0</span>`,
+  callout:'No confundir con <b>sobreescritura (override)</b>: la sobrecarga ocurre dentro de la misma clase con distintos parámetros; la sobreescritura ocurre entre superclase y subclase con la misma firma.',
+  quiz:{q:'¿Cuál de los siguientes pares NO es una sobrecarga válida?',
+    opts:['void mostrar(int a) y void mostrar(String a)','int calcular(int a, int b) y double calcular(int a, int b)','void imprimir(int a) y void imprimir(int a, int b)','double area(double r) y double area(double b, double h)'],
+    correct:1,
+    fb:'Correcto: no se puede sobrecargar solo cambiando el tipo de retorno; los parámetros son idénticos en ambos, así que el compilador lo rechaza como una redeclaración duplicada.'}
+},
+{
+  id:'2.5.6', title:'Métodos de seguridad',
+  subtitle:'Encapsulamiento: controlar quién puede ver y modificar el estado de un objeto.',
+  levels:{
+    principiante:`<p>Los "métodos de seguridad" son la forma de proteger los datos internos de un objeto. La idea central: los atributos se marcan <code>private</code> (nadie afuera los toca directamente), y se ofrecen métodos públicos controlados —normalmente llamados <strong>getters</strong> y <strong>setters</strong>— para leerlos o cambiarlos con reglas.</p>`,
+    intermedio:`<p>Este principio se llama <strong>encapsulamiento</strong>. Un <code>setter</code> no solo asigna un valor: puede <strong>validar</strong> antes de aceptarlo (por ejemplo, rechazar una edad negativa), lo que un atributo público jamás podría hacer por sí solo.</p>`,
+    experto:`<p>Más allá de getters/setters convencionales, el encapsulamiento defensivo incluye: copias defensivas de objetos mutables al devolverlos (para que el llamador no mute el estado interno vía la referencia recibida), inmutabilidad (atributos <code>final</code>, sin setters, para clases tipo value object), y validación de invariantes en el constructor mismo. El nivel de acceso adecuado (private/protegido/paquete/público) se decide según qué tan estable se espera que sea el contrato con el resto del sistema.</p>`
+  },
+  code:`<span class="kw">public class</span> CuentaBancaria {
+    <span class="kw">private</span> <span class="ty">double</span> saldo; <span class="cm">// oculto, nadie accede directamente</span>
+
+    <span class="kw">public</span> CuentaBancaria(<span class="ty">double</span> saldoInicial) {
+        <span class="kw">if</span> (saldoInicial < <span class="st">0</span>) <span class="kw">throw new</span> IllegalArgumentException(<span class="st">"Saldo inválido"</span>);
+        <span class="kw">this</span>.saldo = saldoInicial;
+    }
+
+    <span class="cm">// GETTER: solo lectura, sin forma de modificar desde afuera</span>
+    <span class="kw">public</span> <span class="ty">double</span> getSaldo() {
+        <span class="kw">return</span> saldo;
+    }
+
+    <span class="cm">// SETTER con validación: no acepta depósitos negativos</span>
+    <span class="kw">public void</span> depositar(<span class="ty">double</span> monto) {
+        <span class="kw">if</span> (monto <= <span class="st">0</span>) {
+            System.out.println(<span class="st">"Monto inválido"</span>);
+            <span class="kw">return</span>;
+        }
+        saldo += monto;
+    }
+}
+
+<span class="cm">// desde afuera:</span>
+CuentaBancaria c = <span class="kw">new</span> CuentaBancaria(<span class="st">100</span>);
+c.saldo = <span class="st">-500</span>;      <span class="cm">// ERROR de compilación: saldo es private</span>
+c.depositar(<span class="st">-500</span>);  <span class="cm">// se ejecuta, pero el setter lo rechaza con lógica</span>`,
+  callout:'Regla de oro del encapsulamiento: <b>"nunca confíes en que quien usa tu clase hará las cosas bien — protégela tú mismo con private y valida en los setters."</b>',
+  quiz:{q:'¿Cuál es la principal ventaja de usar un setter en vez de un atributo público?',
+    opts:['Los setters hacen que el programa compile más rápido','Permiten validar o controlar el valor antes de asignarlo','Un atributo público no puede tener valores numéricos','No hay ninguna ventaja real'],
+    correct:1,
+    fb:'Correcto: el setter da un punto de control para validar, transformar o rechazar el valor antes de modificar el estado interno.'}
+}
+];
+
+const FINAL_QUIZ = [
+{q:'¿Qué distingue la firma de un método?',opts:['Su nombre y tipo de retorno','Su nombre y la lista de tipos de sus parámetros','Solo su nombre','Sus modificadores de acceso'],correct:1},
+{q:'En Java, ¿cómo se pasan los parámetros a un método?',opts:['Siempre por referencia','Siempre por valor','Por valor los primitivos, por referencia los objetos','Depende de un modificador que elige el programador'],correct:1},
+{q:'¿Qué ocurre si un método int no cubre con return todas sus rutas de ejecución?',opts:['Retorna 0 por defecto','Retorna null','Error de compilación','Excepción en tiempo de ejecución'],correct:2},
+{q:'¿Qué NO puede tener un constructor?',opts:['Parámetros','Modificador de acceso','Tipo de retorno, ni siquiera void','Sentencias de validación'],correct:2},
+{q:'Dos métodos con el mismo nombre y los mismos parámetros pero distinto tipo de retorno...',opts:['Es una sobrecarga válida','No compila: no son distinguibles','Es un override','Solo es válido si son static'],correct:1},
+{q:'¿Qué hace this(...) dentro de un constructor?',opts:['Llama al constructor de la superclase','Delega en otro constructor de la misma clase','Crea una nueva instancia adicional','No es válido en Java'],correct:1},
+{q:'Un getter típico normalmente...',opts:['Modifica el atributo antes de devolverlo siempre','Solo lee y devuelve el valor de un atributo','Debe ser private','Nunca puede tener tipo de retorno'],correct:1},
+{q:'Al pasar un arreglo a un método y modificar arr[0] dentro de él...',opts:['El arreglo original no cambia','El arreglo original sí cambia, porque comparten la misma referencia','Se lanza una excepción','Solo cambia si el método es static'],correct:1},
+{q:'¿Cuál es el propósito principal de declarar un atributo como private y ofrecer un setter?',opts:['Mejorar el rendimiento del programa','Encapsular y validar el acceso al estado interno del objeto','Reducir el tamaño del archivo .class','Es obligatorio en todo Java, sin excepciones'],correct:1},
+{q:'¿Cuál de las siguientes es la firma correcta de un método que suma dos enteros y no devuelve nada?',opts:['int sumar(int a, int b)','void sumar(int a, int b)','sumar(int a, int b)','static sumar(a, b)'],correct:1}
+];
+
+let current = 0; // 0..TOPICS.length-1 topics, TOPICS.length = final quiz
+const completed = new Set();
+let finalAnswered = new Array(FINAL_QUIZ.length).fill(false);
+let finalCorrectCount = 0;
+
+const stepsEl = document.getElementById('steps');
+function renderSteps(){
+  stepsEl.innerHTML = '';
+  TOPICS.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className = 'step-btn' + (i===current?' active':'') + (completed.has(i)?' done':'');
+    b.innerHTML = `<span class="num">${t.id}</span><span>${t.title}</span>`;
+    b.onclick = ()=>{ current = i; render(); };
+    stepsEl.appendChild(b);
+  });
+  const qb = document.createElement('button');
+  qb.className = 'step-btn' + (current===TOPICS.length?' active':'') + (completed.has(TOPICS.length)?' done':'');
+  qb.innerHTML = `<span class="num">★</span><span>Quiz final</span>`;
+  qb.onclick = ()=>{ current = TOPICS.length; render(); };
+  stepsEl.appendChild(qb);
+  const pct = Math.round((completed.size/(TOPICS.length+1))*100);
+  document.getElementById('barFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'% completado';
+}
+
+function renderTopic(idx){
+  const t = TOPICS[idx];
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="eyebrow">${t.id}</div>
+    <h1 class="title">${t.title}</h1>
+    <p class="subtitle">${t.subtitle}</p>
+    <div class="level-tabs">
+      <button class="level-tab active" data-l="principiante">Principiante</button>
+      <button class="level-tab" data-l="intermedio">Intermedio</button>
+      <button class="level-tab" data-l="experto">Experto</button>
+    </div>
+    <div class="panel active" data-p="principiante"><div class="prose">${t.levels.principiante}</div></div>
+    <div class="panel" data-p="intermedio"><div class="prose">${t.levels.intermedio}</div></div>
+    <div class="panel" data-p="experto"><div class="prose">${t.levels.experto}</div></div>
+    <div class="code-block">${t.code}</div>
+    <div class="callout">${t.callout}</div>
+    <div class="qa">
+      <div class="qa-label">PREGUNTA DE PRÁCTICA</div>
+      <div class="q-block">
+        <div class="q-text">${t.quiz.q}</div>
+        <div class="q-opts" id="topicOpts"></div>
+        <div class="q-fb" id="topicFb"></div>
+      </div>
+      <div class="practice-open">
+        <div class="q-text" style="margin-bottom:8px;">Reto abierto: escribe (a mano, en el recuadro) tu propia versión del ejemplo anterior cambiando algo — un tipo, un nombre, o agregando una validación.</div>
+        <textarea placeholder="// escribe tu código aquí..."></textarea>
+        <button class="hint-btn" id="hintBtn">Ver una pista</button>
+        <div class="hint-text" id="hintText">Vuelve a leer el bloque de código de esta sección y cambia un tipo de dato o agrega una condición con if — no hay una única respuesta correcta, el objetivo es practicar la sintaxis.</div>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn" ${idx===0?'disabled':''}>← Anterior</button>
+      <button class="nav-btn primary" id="nextBtn">${idx===TOPICS.length-1?'Ir al quiz final →':'Siguiente →'}</button>
+    </div>
+  `;
+  main.querySelectorAll('.level-tab').forEach(tab=>{
+    tab.onclick = ()=>{
+      main.querySelectorAll('.level-tab').forEach(x=>x.classList.remove('active'));
+      main.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      tab.classList.add('active');
+      main.querySelector(`.panel[data-p="${tab.dataset.l}"]`).classList.add('active');
+    };
+  });
+  const optsEl = document.getElementById('topicOpts');
+  t.quiz.opts.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.onclick = ()=>{
+      const buttons = optsEl.querySelectorAll('.opt');
+      buttons.forEach(x=>x.disabled=true);
+      if(i===t.quiz.correct){ b.classList.add('correct'); }
+      else { b.classList.add('wrong'); buttons[t.quiz.correct].classList.add('correct'); }
+      const fb = document.getElementById('topicFb');
+      fb.textContent = t.quiz.fb; fb.classList.add('show');
+      completed.add(idx); renderSteps();
+    };
+    optsEl.appendChild(b);
+  });
+  document.getElementById('hintBtn').onclick = ()=>{
+    document.getElementById('hintText').classList.toggle('show');
+  };
+  document.getElementById('prevBtn').onclick = ()=>{ current--; render(); };
+  document.getElementById('nextBtn').onclick = ()=>{ current++; render(); };
+}
+
+function renderFinalQuiz(){
+  const main = document.getElementById('main');
+  const answeredCount = finalAnswered.filter(Boolean).length;
+  main.innerHTML = `
+    <div class="eyebrow">EVALUACIÓN FINAL</div>
+    <h1 class="title">Quiz final — 10 preguntas</h1>
+    <p class="subtitle">Repasa todo lo visto en 2.5.1 a 2.5.6. Puedes responder en cualquier orden.</p>
+    <div class="quiz-score">${finalCorrectCount} / ${FINAL_QUIZ.length}</div>
+    <div class="quiz-progress">${answeredCount} de ${FINAL_QUIZ.length} respondidas</div>
+    <div id="finalList"></div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn">← Anterior</button>
+      <span></span>
+    </div>
+  `;
+  const list = document.getElementById('finalList');
+  FINAL_QUIZ.forEach((q,i)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-text">${i+1}. ${q.q}</div><div class="q-opts"></div>`;
+    const optsEl = block.querySelector('.q-opts');
+    q.opts.forEach((opt,j)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      if(finalAnswered[i]){
+        b.disabled = true;
+        if(j===q.correct) b.classList.add('correct');
+      }
+      b.onclick = ()=>{
+        if(finalAnswered[i]) return;
+        finalAnswered[i] = true;
+        const buttons = optsEl.querySelectorAll('.opt');
+        buttons.forEach(x=>x.disabled=true);
+        if(j===q.correct){ b.classList.add('correct'); finalCorrectCount++; }
+        else { b.classList.add('wrong'); buttons[q.correct].classList.add('correct'); }
+        completed.add(TOPICS.length); renderSteps();
+        renderFinalQuiz();
+      };
+      optsEl.appendChild(b);
+    });
+    list.appendChild(block);
+  });
+  document.getElementById('prevBtn').onclick = ()=>{ current = TOPICS.length-1; render(); };
+}
+
+function render(){
+  renderSteps();
+  if(current < TOPICS.length) renderTopic(current);
+  else renderFinalQuiz();
+  window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>

@@ -1,3 +1,569 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Unidad 2.3 - Elementos basicos de Java</title></head>
-<body><h1>Unidad 2.3 - Elementos basicos de Java</h1><p>Material de clase (reemplazar por el archivo original proporcionado por el profesor).</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elementos Básicos de Java</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0d1526;
+  --navy:#122036;
+  --navy-panel:#16243e;
+  --navy-line:#22335a;
+  --orange:#e8792f;
+  --orange-soft:#f0a15f;
+  --cream:#eee9df;
+  --slate:#8ea0c2;
+  --slate-dim:#5b6b8c;
+  --ok:#5fbf8f;
+  --bad:#e2665c;
+  font-size:16px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--navy-deep);
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.mono,.nav-label,.badge,button{font-family:'Space Grotesk',sans-serif;}
+code,pre,.code-block,.tag{font-family:'JetBrains Mono',monospace;}
+
+.app{display:flex; min-height:100vh;}
+.rail{
+  width:260px; flex-shrink:0;
+  background:var(--navy);
+  border-right:1px solid var(--navy-line);
+  padding:28px 18px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{font-size:.95rem; color:var(--orange-soft); font-weight:600; margin-bottom:4px;}
+.brand-sub{font-size:.75rem; color:var(--slate-dim); margin-bottom:26px; line-height:1.4;}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+.step-btn{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:left; background:none; border:none; color:var(--slate);
+  padding:9px 10px; border-radius:8px; cursor:pointer; font-size:.8rem;
+  font-family:'Inter',sans-serif; font-weight:500;
+  transition:background .15s, color .15s;
+}
+.step-btn .num{font-family:'JetBrains Mono',monospace; font-size:.68rem; color:var(--slate-dim); width:44px; flex-shrink:0;}
+.step-btn:hover{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active .num{color:var(--orange);}
+.step-btn.done .num::after{content:'✓'; margin-left:3px; color:var(--ok);}
+.rail-progress{margin-top:22px; padding-top:16px; border-top:1px solid var(--navy-line);}
+.bar{height:4px; background:var(--navy-line); border-radius:2px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--orange); width:0%; transition:width .3s;}
+.rail-progress span{font-size:.7rem; color:var(--slate-dim); display:block; margin-top:6px;}
+
+.main{flex:1; min-width:0; padding:44px 56px 90px; max-width:900px;}
+.eyebrow{color:var(--orange); font-size:.8rem; font-weight:600; letter-spacing:.02em; margin:0 0 8px;}
+h1.title{font-size:2.1rem; margin:0 0 6px; line-height:1.15;}
+.subtitle{color:var(--slate); font-size:1rem; max-width:64ch; margin:0 0 30px; line-height:1.55;}
+
+.level-tabs{display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap;}
+.level-tab{
+  padding:7px 14px; border-radius:20px; border:1px solid var(--navy-line);
+  background:transparent; color:var(--slate); font-size:.8rem; cursor:pointer;
+  font-family:'Inter',sans-serif; font-weight:500;
+}
+.level-tab.active{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+.prose{color:#d9d4c8; line-height:1.7; font-size:.98rem; margin-bottom:16px;}
+.prose strong{color:var(--cream);}
+.prose ul{padding-left:20px; margin:10px 0;}
+.prose li{margin-bottom:6px;}
+.prose table{border-collapse:collapse; width:100%; margin:14px 0; font-size:.85rem;}
+.prose th,.prose td{border:1px solid var(--navy-line); padding:8px 10px; text-align:left;}
+.prose th{color:var(--orange-soft); font-family:'Space Grotesk',sans-serif; font-weight:600;}
+
+.code-block{
+  background:#0a1120; border:1px solid var(--navy-line); border-radius:10px;
+  padding:16px 18px; margin:18px 0; overflow-x:auto; font-size:.84rem; line-height:1.6;
+  color:#c8d4ea; white-space:pre;
+}
+.code-block .cm{color:#5b6b8c;}
+.code-block .kw{color:var(--orange-soft);}
+.code-block .ty{color:#7fb3e8;}
+.code-block .st{color:#a8d18d;}
+
+.callout{
+  border-left:3px solid var(--orange); background:var(--navy-panel);
+  padding:12px 16px; border-radius:0 8px 8px 0; margin:18px 0; font-size:.88rem; color:#d9d4c8;
+}
+.callout b{color:var(--orange-soft);}
+
+.qa{margin-top:34px; border-top:1px solid var(--navy-line); padding-top:24px;}
+.qa-label{color:var(--slate-dim); font-size:.75rem; font-weight:600; margin-bottom:12px;}
+.q-block{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.q-text{font-size:.95rem; margin-bottom:14px; color:var(--cream);}
+.q-opts{display:flex; flex-direction:column; gap:8px;}
+.opt{
+  text-align:left; padding:10px 14px; border-radius:8px; border:1px solid var(--navy-line);
+  background:var(--navy); color:var(--cream); font-size:.88rem; cursor:pointer; font-family:'Inter',sans-serif;
+}
+.opt:hover{border-color:var(--slate-dim);}
+.opt.correct{border-color:var(--ok); background:rgba(95,191,143,.12); color:var(--ok);}
+.opt.wrong{border-color:var(--bad); background:rgba(226,102,92,.12); color:var(--bad);}
+.opt[disabled]{cursor:default;}
+.q-fb{margin-top:12px; font-size:.85rem; color:var(--slate); display:none;}
+.q-fb.show{display:block;}
+
+.practice-open{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.practice-open textarea{
+  width:100%; min-height:80px; background:var(--navy-deep); color:var(--cream);
+  border:1px solid var(--navy-line); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace;
+  font-size:.82rem; resize:vertical;
+}
+.practice-open .hint-btn{margin-top:8px; background:none; border:none; color:var(--orange-soft); font-size:.8rem; cursor:pointer; padding:0;}
+.hint-text{margin-top:8px; font-size:.83rem; color:var(--slate); display:none;}
+.hint-text.show{display:block;}
+
+.nav-bottom{display:flex; justify-content:space-between; margin-top:40px;}
+.nav-btn{
+  padding:11px 20px; border-radius:8px; border:1px solid var(--navy-line); background:var(--navy-panel);
+  color:var(--cream); font-size:.85rem; cursor:pointer; font-weight:500;
+}
+.nav-btn.primary{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+.nav-btn:disabled{opacity:.35; cursor:default;}
+
+.quiz-score{font-size:2.2rem; font-weight:700; color:var(--orange); margin-bottom:4px;}
+.quiz-progress{color:var(--slate-dim); font-size:.85rem; margin-bottom:24px;}
+
+@media (max-width: 860px){
+  .app{flex-direction:column;}
+  .rail{width:100%; height:auto; position:relative; padding:16px; overflow-x:auto;}
+  .steps{flex-direction:row; overflow-x:auto;}
+  .step-btn{white-space:nowrap;}
+  .rail-progress{display:none;}
+  .main{padding:30px 20px 60px; max-width:100%;}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="brand">ELEMENTOS BÁSICOS · JAVA</div>
+    <div class="brand-sub">Unidad 2.3 — Programación I<br>Sintaxis, tipos y operadores</div>
+    <ul class="steps" id="steps"></ul>
+    <div class="rail-progress">
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <span id="progressLabel">0% completado</span>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const TOPICS = [
+{
+  id:'2.3.1', title:'Comentarios',
+  subtitle:'Texto que el compilador ignora, pero que hace tu código entendible para otros humanos (y para ti mismo en el futuro).',
+  levels:{
+    principiante:`<p>Un comentario es una nota que escribes dentro del código, pero que Java <strong>no ejecuta</strong>. Su único propósito es explicar qué hace tu programa a quien lo lea después — incluyéndote a ti mismo en tres semanas, cuando ya no recuerdes por qué escribiste algo así.</p>
+    <p>Java ofrece tres formas de comentar:</p>
+    <ul>
+      <li><strong>// una línea:</strong> todo lo que sigue en esa línea se ignora.</li>
+      <li><strong>/* varias líneas *​/:</strong> todo entre esos símbolos se ignora, sin importar cuántas líneas ocupe.</li>
+      <li><strong>/** Javadoc *​/:</strong> un comentario especial que herramientas externas pueden convertir en documentación HTML.</li>
+    </ul>`,
+    intermedio:`<p>El compilador <code>javac</code> descarta los comentarios en la fase de análisis léxico, antes incluso de generar el bytecode — por lo tanto no afectan en absoluto el rendimiento ni el tamaño del archivo <code>.class</code>. El comentario Javadoc admite <strong>etiquetas especiales</strong> (<code>@author</code>, <code>@version</code>, <code>@param</code>, <code>@return</code>) que la herramienta <code>javadoc</code> interpreta para generar páginas HTML de referencia, como las que ves en la documentación oficial de Java (docs.oracle.com).</p>`,
+    experto:`<p>Los comentarios Javadoc solo se procesan si preceden inmediatamente a una declaración (clase, método, campo) — un Javadoc "huérfano" sin declaración debajo es ignorado por la herramienta. Es buena práctica de ingeniería de software distinguir entre comentarios que explican el <em>qué</em> (redundantes si el código es legible por sí mismo) y comentarios que explican el <em>por qué</em> (una decisión de diseño, una restricción del negocio) — estos últimos son los que realmente aportan valor a largo plazo y sobreviven refactorizaciones.</p>`
+  },
+  code:`<span class="cm">// 1. Comentario de una línea: explica una decisión puntual</span>
+<span class="ty">int</span> nota = <span class="st">85</span>;
+
+<span class="cm">/* 2. Comentario multilínea:
+   útil para desactivar temporalmente un bloque de código
+   mientras pruebas otra cosa */</span>
+
+<span class="cm">/**
+ * 3. Javadoc: documenta oficialmente esta clase.
+ * @author Victor Sarmiento
+ * @version 1.0
+ */</span>
+<span class="kw">public class</span> Estudiante {}`,
+  callout:'Regla práctica: comenta el <b>por qué</b>, no el <b>qué</b>. <code>// suma 1</code> sobre <code>i++;</code> no aporta nada; <code>// compensamos el índice que empieza en 0</code> sí.',
+  quiz:{q:'¿Cuál comentario se usa específicamente para generar documentación HTML oficial con la herramienta javadoc?',
+    opts:['// comentario de una línea','/* comentario multilínea */','/** comentario Javadoc */','# comentario tipo Python'],
+    correct:2,
+    fb:'Correcto: el formato /** ... */ es el que la herramienta javadoc reconoce y procesa, incluyendo etiquetas como @author y @version.'}
+},
+{
+  id:'2.3.2', title:'Identificadores y convenciones',
+  subtitle:'Las reglas legales para nombrar cosas en Java, y las convenciones que la comunidad espera que sigas.',
+  levels:{
+    principiante:`<p>Un <strong>identificador</strong> es el nombre que le das a una clase, método, variable o constante: <code>Estudiante</code>, <code>calcularTotal</code>, <code>edad</code>. Java tiene reglas estrictas sobre qué nombres son válidos, y la comunidad de programadores tiene además convenciones (no obligatorias, pero muy esperadas) sobre cómo escribirlos.</p>`,
+    intermedio:`<p><strong>Reglas legales</strong> (obligatorias, el compilador las exige):</p>
+    <ul>
+      <li>Puede contener letras, dígitos, guion bajo (<code>_</code>) y signo de dólar (<code>$</code>).</li>
+      <li>No puede empezar con un dígito (<code>1erNombre</code> no es válido).</li>
+      <li>No puede ser una palabra reservada (<code>class</code>, <code>public</code>, <code>int</code>, <code>void</code>...).</li>
+      <li>Es <em>case-sensitive</em>: <code>nota</code> y <code>Nota</code> son identificadores distintos.</li>
+    </ul>
+    <p><strong>Convenciones de estilo</strong> (no obligatorias, pero esperadas en cualquier código profesional):</p>
+    <table><tr><th>Elemento</th><th>Convención</th><th>Ejemplo</th></tr>
+    <tr><td>Clases</td><td>PascalCase</td><td><code>CalculadoraMatricula</code></td></tr>
+    <tr><td>Variables / métodos</td><td>camelCase</td><td><code>promedioEstudiante</code>, <code>calcularTotal()</code></td></tr>
+    <tr><td>Constantes</td><td>UPPER_SNAKE_CASE</td><td><code>COSTO_CREDITO</code></td></tr></table>`,
+    experto:`<p>Técnicamente, Java permite letras Unicode en identificadores (incluyendo tildes y eñes: <code>añoActual</code> compila), aunque por portabilidad y legibilidad del equipo se recomienda restringirse a ASCII. El uso de <code>$</code> está reservado por convención para código generado por herramientas (el compilador lo usa para clases internas, ej. <code>Externa$Interna</code>), por lo que evitarlo en código escrito a mano previene colisiones y confusión. Desde Java 9, usar <code>_</code> como identificador de una sola letra está prohibido (palabra reservada para parámetros lambda sin uso).</p>`
+  },
+  code:`<span class="cm">// identificadores legales</span>
+<span class="ty">int</span> edad = <span class="st">20</span>;
+<span class="ty">double</span> promedioEstudiante = <span class="st">4.5</span>;
+<span class="kw">final</span> <span class="ty">double</span> COSTO_CREDITO = <span class="st">15.50</span>;
+
+<span class="cm">// ILEGALES — no compilan:</span>
+<span class="cm">// int 1erNombre;      → no puede iniciar con dígito</span>
+<span class="cm">// int class;          → 'class' es palabra reservada</span>
+<span class="cm">// double promedio-final; → el guion '-' no está permitido</span>
+
+<span class="cm">// case-sensitive: estas son DOS variables distintas</span>
+<span class="ty">int</span> nota = <span class="st">80</span>;
+<span class="ty">int</span> Nota = <span class="st">95</span>;`,
+  callout:'Un identificador legal no siempre es un <b>buen</b> identificador. <code>x</code>, <code>x2</code>, o <code>dato</code> compilan, pero <code>creditosInscritos</code> comunica intención — nombra según lo que representa, no según lo corto que puedas escribirlo.',
+  quiz:{q:'¿Por qué 2doSemestre NO es un identificador válido en Java?',
+    opts:['Porque tiene más de 10 caracteres','Porque los identificadores no pueden iniciar con un número','Porque contiene la palabra "Semestre"','Porque le falta un guion bajo'],
+    correct:1,
+    fb:'Correcto: la regla legal de sintaxis prohíbe que un identificador comience con un dígito.'}
+},
+{
+  id:'2.3.3', title:'Tipos de datos',
+  subtitle:'Primitivos y de referencia: las categorías fundamentales de lo que una variable puede contener en Java.',
+  levels:{
+    principiante:`<p>Java es un lenguaje <strong>fuertemente tipado</strong>: antes de usar una variable, debes decirle a Java exactamente qué tipo de dato va a guardar, y ese tipo no cambia después. Existen dos grandes familias:</p>
+    <ul>
+      <li><strong>Tipos primitivos:</strong> los ocho tipos básicos incorporados al lenguaje (números, texto de un carácter, verdadero/falso).</li>
+      <li><strong>Tipos de referencia:</strong> todo lo demás — <code>String</code>, arreglos, y cualquier objeto de una clase.</li>
+    </ul>`,
+    intermedio:`<p>Los primitivos más usados y su espacio en memoria:</p>
+    <table><tr><th>Tipo</th><th>Espacio</th><th>Descripción</th><th>Valor inicial</th></tr>
+    <tr><td>byte</td><td>8 bits</td><td>-128 a 127</td><td>0</td></tr>
+    <tr><td>int</td><td>32 bits</td><td>Enteros estándar (± 2 mil millones aprox.)</td><td>0</td></tr>
+    <tr><td>double</td><td>64 bits</td><td>Reales con precisión doble</td><td>0.0</td></tr>
+    <tr><td>boolean</td><td>1 bit (lógico)</td><td>true o false</td><td>false</td></tr>
+    <tr><td>char</td><td>16 bits</td><td>Un carácter Unicode, entre comillas simples</td><td>'\\u0000'</td></tr></table>
+    <p>Una variable de tipo primitivo <strong>contiene directamente el valor</strong>. Una variable de tipo referencia contiene la <em>dirección</em> de un objeto que vive en otra parte de la memoria (el heap).</p>`,
+    experto:`<p>Los primitivos residen en la pila (stack) cuando son variables locales, con tamaño fijo y conocido en tiempo de compilación — esto permite operaciones aritméticas directas a nivel de bytecode (<code>iadd</code>, <code>dmul</code>, etc.) sin indirección. Los tipos de referencia usan <em>autoboxing/unboxing</em> automático hacia sus envoltorios (<code>Integer</code>, <code>Double</code>...) cuando se necesita tratarlos como objetos (por ejemplo, dentro de colecciones genéricas como <code>ArrayList&lt;Integer&gt;</code>), lo cual tiene un costo de rendimiento por la creación de objetos adicionales que conviene conocer al optimizar código numérico intensivo.</p>`
+  },
+  code:`<span class="cm">// PRIMITIVOS: contienen el valor directamente</span>
+<span class="ty">byte</span> pequeno = <span class="st">100</span>;
+<span class="ty">int</span> creditosInscritos = <span class="st">18</span>;
+<span class="ty">double</span> promedio = <span class="st">3.75</span>;
+<span class="ty">boolean</span> estaPazYSalvo = <span class="kw">true</span>;
+<span class="ty">char</span> inicial = <span class="st">'A'</span>;
+
+<span class="cm">// TIPOS DE REFERENCIA: contienen una dirección hacia un objeto</span>
+<span class="ty">String</span> nombreEstudiante = <span class="st">"Carlos Pérez"</span>; <span class="cm">// String es un objeto, no primitivo</span>
+<span class="ty">int</span>[] notas = {<span class="st">85</span>, <span class="st">90</span>, <span class="st">78</span>};        <span class="cm">// arreglo: también es referencia</span>`,
+  callout:'Aunque <code>String</code> se usa casi como un primitivo (con comillas dobles, sin <code>new</code> explícito), en Java es técnicamente un <b>tipo de referencia</b> — un objeto de la clase <code>java.lang.String</code>.',
+  quiz:{q:'¿Cuál es el valor inicial por defecto de una variable boolean en Java?',
+    opts:['0','null','true','false'],
+    correct:3,
+    fb:'Correcto: los booleanos no inicializados explícitamente reciben false como valor por defecto.'}
+},
+{
+  id:'2.3.4', title:'Variables y constantes (final)',
+  subtitle:'La diferencia entre un valor que puede cambiar durante la ejecución y uno que queda fijo para siempre.',
+  levels:{
+    principiante:`<p>Una <strong>variable</strong> es un espacio de memoria cuyo valor <em>puede cambiar</em> mientras el programa se ejecuta. Una <strong>constante</strong>, declarada con la palabra <code>final</code>, es un espacio cuyo valor se asigna <strong>una sola vez</strong> y luego permanece fijo — cualquier intento de reasignarla produce un error de compilación.</p>`,
+    intermedio:`<p>Declarar algo como <code>final</code> comunica una intención de diseño: "este valor no debería cambiar, y quiero que el compilador me lo garantice". Es especialmente útil para valores que representan reglas de negocio fijas (una tasa, un límite, un costo por crédito) que no deberían modificarse accidentalmente en algún punto del código.</p>`,
+    experto:`<p>El compilador aplica un análisis de <em>definite assignment</em> sobre variables <code>final</code>: deben asignarse exactamente una vez en todo camino de ejecución posible, ya sea en su declaración o, para campos de instancia, en el constructor. Una variable local <code>final</code> capturada por una clase interna o lambda debe ser <em>effectively final</em> (nunca reasignada tras su inicialización) para poder ser referenciada dentro de esa lambda — esta es la base de por qué las lambdas en Java no pueden modificar variables locales del método que las contiene.</p>`
+  },
+  code:`<span class="cm">// VARIABLE: su valor puede cambiar</span>
+<span class="ty">int</span> creditosInscritos = <span class="st">18</span>;
+creditosInscritos = <span class="st">21</span>; <span class="cm">// reasignación válida</span>
+
+<span class="cm">// CONSTANTE (final): se asigna una sola vez</span>
+<span class="kw">final</span> <span class="ty">double</span> COSTO_CREDITO = <span class="st">15.50</span>;
+<span class="kw">final</span> <span class="ty">double</span> CUOTA_CARNET = <span class="st">5.00</span>;
+
+<span class="cm">// COSTO_CREDITO = 20.00;
+// ❌ ERROR DE COMPILACIÓN:
+// cannot assign a value to final variable COSTO_CREDITO</span>`,
+  callout:'Convención: las constantes (<code>final</code>) se nombran en <b>UPPER_SNAKE_CASE</b> — esto le avisa a quien lee el código, con solo mirar el nombre, que ese valor jamás cambiará.',
+  quiz:{q:'¿Qué ocurre al intentar ejecutar: final double PRECIO = 10; PRECIO += 5;?',
+    opts:['PRECIO pasa a valer 15 sin problema','Error de compilación: no se puede reasignar una variable final','Java lo permite solo en tiempo de ejecución','Se lanza una excepción NullPointerException'],
+    correct:1,
+    fb:'Correcto: una vez asignado su único valor, cualquier reasignación a una variable final es rechazada por el compilador.'}
+},
+{
+  id:'2.3.5', title:'Operadores y expresiones',
+  subtitle:'Aritméticos, relacionales y lógicos: las herramientas para construir y evaluar expresiones.',
+  levels:{
+    principiante:`<p>Una <strong>expresión</strong> es una combinación de valores (operandos) y operadores que Java evalúa para producir un único resultado. Java agrupa sus operadores en tres familias principales según qué tipo de resultado producen:</p>
+    <ul>
+      <li><strong>Aritméticos:</strong> producen un número (<code>+ - * / %</code>).</li>
+      <li><strong>Relacionales:</strong> comparan dos valores y producen <code>true</code> o <code>false</code> (<code>== != &gt; &lt; &gt;= &lt;=</code>).</li>
+      <li><strong>Lógicos:</strong> combinan resultados booleanos entre sí (<code>&& || !</code>).</li>
+    </ul>`,
+    intermedio:`<p>El operador <strong>módulo</strong> (<code>%</code>) devuelve el residuo de una división entera — muy usado para determinar si un número es par/impar, o para "dar la vuelta" en estructuras cíclicas. Los operadores de <strong>incremento/decremento</strong> (<code>++</code>/<code>--</code>) tienen versión prefija (<code>++a</code>, incrementa y luego usa el valor) y postfija (<code>a++</code>, usa el valor y luego incrementa) — la diferencia importa cuando se usan dentro de otra expresión.</p>
+    <p>Los operadores lógicos <code>&&</code> y <code>||</code> aplican <strong>cortocircuito</strong>: si el resultado ya puede determinarse con el primer operando, Java ni siquiera evalúa el segundo.</p>
+    <table><tr><th>Operador</th><th>Nombre</th><th>Descripción</th></tr>
+    <tr><td><code>&&</code></td><td>AND lógico</td><td>true solo si ambas condiciones son verdaderas</td></tr>
+    <tr><td><code>||</code></td><td>OR lógico</td><td>true si al menos una condición es verdadera</td></tr>
+    <tr><td><code>!</code></td><td>NOT</td><td>invierte el valor lógico</td></tr></table>`,
+    experto:`<p>El cortocircuito de <code>&&</code>/<code>||</code> no es solo una optimización: es semánticamente relevante cuando el segundo operando tiene efectos secundarios o puede fallar — el patrón clásico <code>obj != null && obj.metodo()</code> depende de que el segundo operando nunca se evalúe si el primero ya es <code>false</code>, evitando un <code>NullPointerException</code>. Java también ofrece versiones sin cortocircuito (<code>&</code>, <code>|</code>) que siempre evalúan ambos operandos, útiles cuando se desean efectos secundarios garantizados en ambos lados.</p>`
+  },
+  code:`<span class="ty">int</span> a = <span class="st">10</span>, b = <span class="st">3</span>;
+<span class="ty">int</span> residuo = a % b; <span class="cm">// Resultado: 1</span>
+a++;                 <span class="cm">// a ahora vale 11</span>
+
+<span class="cm">// Relacionales: producen boolean</span>
+<span class="ty">double</span> indice = <span class="st">2.45</span>;
+<span class="ty">boolean</span> aplicaHonor = (indice >= <span class="st">2.00</span>); <span class="cm">// true</span>
+
+<span class="cm">// Lógicos: combinan condiciones booleanas</span>
+<span class="ty">int</span> edad = <span class="st">20</span>;
+<span class="ty">boolean</span> tieneCarnet = <span class="kw">true</span>;
+<span class="ty">boolean</span> puedeVotar = (edad >= <span class="st">18</span> && tieneCarnet == <span class="kw">true</span>);
+
+<span class="ty">boolean</span> esPropietario = <span class="kw">false</span>, tienePermiso = <span class="kw">true</span>;
+<span class="ty">boolean</span> puedeEntrar = (esPropietario || tienePermiso); <span class="cm">// true</span>
+
+<span class="ty">boolean</span> estaPazYSalvo = <span class="kw">false</span>;
+<span class="ty">boolean</span> tieneDeuda = !estaPazYSalvo; <span class="cm">// true</span>`,
+  callout:'Cortocircuito útil: <code>obj != null && obj.metodo()</code> — si <code>obj</code> es <code>null</code>, Java nunca llega a evaluar <code>obj.metodo()</code>, evitando un <code>NullPointerException</code>.',
+  quiz:{q:'¿Cuál es el resultado de la expresión entera 13 % 4?',
+    opts:['3.25','3','1','4'],
+    correct:2,
+    fb:'Correcto: 13 dividido entre 4 da 3 con residuo 1 — el operador % devuelve ese residuo.'}
+},
+{
+  id:'2.3.6', title:'Jerarquía de operadores (precedencia)',
+  subtitle:'El orden estricto en que Java resuelve una expresión con varios operadores mezclados.',
+  levels:{
+    principiante:`<p>Cuando una expresión mezcla varios operadores (por ejemplo, sumas, comparaciones y condiciones lógicas todas juntas), Java no las evalúa de izquierda a derecha sin más: sigue un orden de <strong>precedencia</strong> fijo, muy parecido a las reglas de jerarquía que aprendiste en matemáticas (donde la multiplicación va antes que la suma).</p>`,
+    intermedio:`<p>Orden de mayor a menor precedencia (simplificado para lo visto hasta ahora):</p>
+    <ol style="padding-left:20px; color:#d9d4c8; line-height:1.8;">
+      <li><code>( )</code> — Paréntesis, siempre se evalúan primero</li>
+      <li><code>++ -- !</code> — Unarios / incremento / negación</li>
+      <li><code>* / %</code> — Multiplicativos</li>
+      <li><code>+ -</code> — Aditivos</li>
+      <li><code>&gt; &lt; &gt;= &lt;=</code> — Relacionales</li>
+      <li><code>== !=</code> — Igualdad</li>
+      <li><code>&&</code> — AND lógico</li>
+      <li><code>||</code> — OR lógico</li>
+      <li><code>= += -= *= /= %=</code> — Asignación (evaluada de derecha a izquierda)</li>
+    </ol>`,
+    experto:`<p>Además de la precedencia (qué operador "liga más fuerte"), importa la <strong>asociatividad</strong>: los operadores aritméticos y relacionales son asociativos de izquierda a derecha, mientras que la asignación es de derecha a izquierda (lo que permite encadenar <code>a = b = c = 0;</code>). Cuando la legibilidad de una expresión compleja está en duda, usar paréntesis explícitos — aunque sean redundantes según la tabla de precedencia — es preferible a forzar al lector a memorizar las nueve filas de esta jerarquía.</p>`
+  },
+  code:`<span class="cm">// Expresión compuesta:</span>
+<span class="ty">boolean</span> resultado = <span class="st">5</span> + <span class="st">3</span> * <span class="st">2</span> > <span class="st">10</span> && !<span class="kw">false</span>;
+
+<span class="cm">// Paso a paso, siguiendo la jerarquía:</span>
+<span class="cm">// 1. Multiplicación:   3 * 2 = 6        → 5 + 6 > 10 && !false</span>
+<span class="cm">// 2. Suma:             5 + 6 = 11       → 11 > 10 && !false</span>
+<span class="cm">// 3. NOT unario:        !false = true    → 11 > 10 && true</span>
+<span class="cm">// 4. Relacional:       11 > 10 = true   → true && true</span>
+<span class="cm">// 5. AND lógico:       true && true = true</span>
+<span class="cm">// resultado final: true</span>`,
+  callout:'Ante la duda, <b>usa paréntesis</b>. <code>(a + b) * c</code> nunca es ambiguo, incluso para quien no recuerda de memoria las nueve reglas de precedencia.',
+  quiz:{q:'Siguiendo la jerarquía de operadores, ¿cuál es el resultado de: 5 + 3 * 2 > 10 && !false?',
+    opts:['false','true','Error de compilación','16'],
+    correct:1,
+    fb:'Correcto: primero 3*2=6, luego 5+6=11, luego 11>10=true, luego !false=true, y finalmente true && true = true.'}
+},
+{
+  id:'2.3.7', title:'Sentencias de asignación',
+  subtitle:'Cómo se evalúa la parte derecha de un = y se guarda el resultado en la variable de la izquierda.',
+  levels:{
+    principiante:`<p>Una sentencia de asignación evalúa por completo la expresión a la derecha del signo <code>=</code>, y guarda ese resultado final en la variable que está a la izquierda. Además de la asignación simple, Java ofrece atajos llamados <strong>operadores de asignación compuesta</strong>, para cuando la variable destino también participa como operando de la operación.</p>`,
+    intermedio:`<p>Tabla de equivalencias entre la forma compuesta (abreviada) y la forma extendida:</p>
+    <table><tr><th>Sentencia compuesta</th><th>Equivalente extendido</th></tr>
+    <tr><td><code>x += 5;</code></td><td><code>x = x + 5;</code></td></tr>
+    <tr><td><code>x -= 2;</code></td><td><code>x = x - 2;</code></td></tr>
+    <tr><td><code>x *= 3;</code></td><td><code>x = x * 3;</code></td></tr>
+    <tr><td><code>x /= 4;</code></td><td><code>x = x / 4;</code></td></tr>
+    <tr><td><code>x %= 2;</code></td><td><code>x = x % 2;</code></td></tr></table>`,
+    experto:`<p>Los operadores de asignación compuesta no son solo azúcar sintáctico: incluyen un <em>cast implícito</em> al tipo de la variable destino. Por ejemplo, <code>byte b = 10; b += 5;</code> compila (aunque internamente equivale a <code>b = (byte)(b + 5);</code>), mientras que <code>b = b + 5;</code> escrito de forma extendida <strong>no compila</strong>, porque <code>b + 5</code> se promueve automáticamente a <code>int</code> y Java no permite estrechar (<em>narrowing</em>) esa asignación sin un cast explícito. Esta es una de las trampas clásicas de examen sobre asignación en Java.</p>`
+  },
+  code:`<span class="cm">// Asignación simple</span>
+<span class="ty">int</span> totalCreditos = <span class="st">18</span>;
+<span class="ty">double</span> subtotal = totalCreditos * <span class="st">15.50</span>;
+
+<span class="cm">// Asignación compuesta</span>
+subtotal += <span class="st">5.00</span>;  <span class="cm">// equivale a: subtotal = subtotal + 5.00;</span>
+
+<span class="cm">// Trampa clásica con narrowing implícito:</span>
+<span class="ty">byte</span> b = <span class="st">10</span>;
+b += <span class="st">5</span>;      <span class="cm">// compila: hace cast implícito a byte</span>
+<span class="cm">// b = b + 5;  → ❌ ERROR: no compila sin (byte) explícito,
+//                porque b + 5 se promueve a int</span>`,
+  callout:'Los operadores compuestos (<code>+=</code>, <code>*=</code>...) incluyen un <b>cast implícito</b> al tipo original — por eso a veces compilan donde la forma extendida equivalente no lo haría.',
+  quiz:{q:'¿Qué representa la sentencia x %= 2; en su forma extendida?',
+    opts:['x = x / 2;','x = x * 2;','x = x % 2;','x = 2 % x;'],
+    correct:2,
+    fb:'Correcto: %= es la forma abreviada de reasignar x al resultado de x % 2.'}
+}
+];
+
+const FINAL_QUIZ = [
+{q:'¿Qué tipo de comentario se usa para generar documentación HTML oficial con javadoc?',opts:['// comentario simple','/* comentario multilínea */','/** comentario Javadoc */','## comentario'],correct:2},
+{q:'¿Cuál de estos identificadores es ILEGAL en Java?',opts:['promedioFinal','_total','2doParcial','$monto'],correct:2},
+{q:'¿Cuál de los siguientes es un tipo de dato primitivo en Java?',opts:['String','double','Estudiante','int[]'],correct:1},
+{q:'¿Cuál es el valor inicial por defecto de una variable char no inicializada?',opts:["'A'",'0',"'\\u0000'",'null'],correct:2},
+{q:'¿Qué diferencia principal hay entre una variable y una constante (final)?',opts:['No hay diferencia real','La constante puede reasignarse solo una vez; la variable puede cambiar libremente','La variable ocupa menos memoria','Las constantes no pueden ser numéricas'],correct:1},
+{q:'¿Qué produce siempre un operador relacional como > o ==?',opts:['Un número entero','Un valor boolean (true o false)','Un texto String','Un carácter'],correct:1},
+{q:'¿Cuál es el resultado de la expresión entera 20 % 6?',opts:['3','2','3.33','20'],correct:1},
+{q:'Según la jerarquía de operadores, ¿qué se evalúa primero en 4 + 2 * 3?',opts:['La suma (4+2)','La multiplicación (2*3)','Se evalúan al mismo tiempo','Depende del compilador'],correct:1},
+{q:'¿Qué hace el operador && que NO hace el operador &?',opts:['Aplica cortocircuito: no evalúa el segundo operando si ya no es necesario','Siempre evalúa ambos operandos','Funciona solo con números','No existe diferencia entre ambos'],correct:0},
+{q:'¿Cuál es la forma extendida de x += 5;?',opts:['x = 5;','x = x + 5;','x = x - 5;','x += x + 5;'],correct:1}
+];
+
+let current = 0;
+const completed = new Set();
+let finalAnswered = new Array(FINAL_QUIZ.length).fill(false);
+let finalCorrectCount = 0;
+
+const stepsEl = document.getElementById('steps');
+function renderSteps(){
+  stepsEl.innerHTML = '';
+  TOPICS.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className = 'step-btn' + (i===current?' active':'') + (completed.has(i)?' done':'');
+    b.innerHTML = `<span class="num">${t.id}</span><span>${t.title}</span>`;
+    b.onclick = ()=>{ current = i; render(); };
+    stepsEl.appendChild(b);
+  });
+  const qb = document.createElement('button');
+  qb.className = 'step-btn' + (current===TOPICS.length?' active':'') + (completed.has(TOPICS.length)?' done':'');
+  qb.innerHTML = `<span class="num">★</span><span>Quiz final</span>`;
+  qb.onclick = ()=>{ current = TOPICS.length; render(); };
+  stepsEl.appendChild(qb);
+  const pct = Math.round((completed.size/(TOPICS.length+1))*100);
+  document.getElementById('barFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'% completado';
+}
+
+function renderTopic(idx){
+  const t = TOPICS[idx];
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="eyebrow">${t.id}</div>
+    <h1 class="title">${t.title}</h1>
+    <p class="subtitle">${t.subtitle}</p>
+    <div class="level-tabs">
+      <button class="level-tab active" data-l="principiante">Principiante</button>
+      <button class="level-tab" data-l="intermedio">Intermedio</button>
+      <button class="level-tab" data-l="experto">Experto</button>
+    </div>
+    <div class="panel active" data-p="principiante"><div class="prose">${t.levels.principiante}</div></div>
+    <div class="panel" data-p="intermedio"><div class="prose">${t.levels.intermedio}</div></div>
+    <div class="panel" data-p="experto"><div class="prose">${t.levels.experto}</div></div>
+    <div class="code-block">${t.code}</div>
+    <div class="callout">${t.callout}</div>
+    <div class="qa">
+      <div class="qa-label">PREGUNTA DE PRÁCTICA</div>
+      <div class="q-block">
+        <div class="q-text">${t.quiz.q}</div>
+        <div class="q-opts" id="topicOpts"></div>
+        <div class="q-fb" id="topicFb"></div>
+      </div>
+      <div class="practice-open">
+        <div class="q-text" style="margin-bottom:8px;">Reto abierto: escribe (a mano, en el recuadro) tu propia versión del ejemplo anterior cambiando algo — un valor, un tipo, o un operador.</div>
+        <textarea placeholder="// escribe tu código aquí..."></textarea>
+        <button class="hint-btn" id="hintBtn">Ver una pista</button>
+        <div class="hint-text" id="hintText">Vuelve a leer el bloque de código de esta sección y cambia un valor, un operador, o el tipo de una variable — no hay una única respuesta correcta, el objetivo es practicar la sintaxis.</div>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn" ${idx===0?'disabled':''}>← Anterior</button>
+      <button class="nav-btn primary" id="nextBtn">${idx===TOPICS.length-1?'Ir al quiz final →':'Siguiente →'}</button>
+    </div>
+  `;
+  main.querySelectorAll('.level-tab').forEach(tab=>{
+    tab.onclick = ()=>{
+      main.querySelectorAll('.level-tab').forEach(x=>x.classList.remove('active'));
+      main.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      tab.classList.add('active');
+      main.querySelector(`.panel[data-p="${tab.dataset.l}"]`).classList.add('active');
+    };
+  });
+  const optsEl = document.getElementById('topicOpts');
+  t.quiz.opts.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.onclick = ()=>{
+      const buttons = optsEl.querySelectorAll('.opt');
+      buttons.forEach(x=>x.disabled=true);
+      if(i===t.quiz.correct){ b.classList.add('correct'); }
+      else { b.classList.add('wrong'); buttons[t.quiz.correct].classList.add('correct'); }
+      const fb = document.getElementById('topicFb');
+      fb.textContent = t.quiz.fb; fb.classList.add('show');
+      completed.add(idx); renderSteps();
+    };
+    optsEl.appendChild(b);
+  });
+  document.getElementById('hintBtn').onclick = ()=>{
+    document.getElementById('hintText').classList.toggle('show');
+  };
+  document.getElementById('prevBtn').onclick = ()=>{ current--; render(); };
+  document.getElementById('nextBtn').onclick = ()=>{ current++; render(); };
+}
+
+function renderFinalQuiz(){
+  const main = document.getElementById('main');
+  const answeredCount = finalAnswered.filter(Boolean).length;
+  main.innerHTML = `
+    <div class="eyebrow">EVALUACIÓN FINAL</div>
+    <h1 class="title">Quiz final — 10 preguntas</h1>
+    <p class="subtitle">Repasa todo lo visto en 2.3.1 a 2.3.7. Puedes responder en cualquier orden.</p>
+    <div class="quiz-score">${finalCorrectCount} / ${FINAL_QUIZ.length}</div>
+    <div class="quiz-progress">${answeredCount} de ${FINAL_QUIZ.length} respondidas</div>
+    <div id="finalList"></div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn">← Anterior</button>
+      <span></span>
+    </div>
+  `;
+  const list = document.getElementById('finalList');
+  FINAL_QUIZ.forEach((q,i)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-text">${i+1}. ${q.q}</div><div class="q-opts"></div>`;
+    const optsEl = block.querySelector('.q-opts');
+    q.opts.forEach((opt,j)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      if(finalAnswered[i]){
+        b.disabled = true;
+        if(j===q.correct) b.classList.add('correct');
+      }
+      b.onclick = ()=>{
+        if(finalAnswered[i]) return;
+        finalAnswered[i] = true;
+        const buttons = optsEl.querySelectorAll('.opt');
+        buttons.forEach(x=>x.disabled=true);
+        if(j===q.correct){ b.classList.add('correct'); finalCorrectCount++; }
+        else { b.classList.add('wrong'); buttons[q.correct].classList.add('correct'); }
+        completed.add(TOPICS.length); renderSteps();
+        renderFinalQuiz();
+      };
+      optsEl.appendChild(b);
+    });
+    list.appendChild(block);
+  });
+  document.getElementById('prevBtn').onclick = ()=>{ current = TOPICS.length-1; render(); };
+}
+
+function render(){
+  renderSteps();
+  if(current < TOPICS.length) renderTopic(current);
+  else renderFinalQuiz();
+  window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>

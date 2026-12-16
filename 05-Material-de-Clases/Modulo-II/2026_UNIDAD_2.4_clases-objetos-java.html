@@ -1,3 +1,468 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Unidad 2.4 - Clases y objetos en Java</title></head>
-<body><h1>Unidad 2.4 - Clases y objetos en Java</h1><p>Material de clase (reemplazar por el archivo original proporcionado por el profesor).</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clases y Objetos en Java</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0d1526;
+  --navy:#122036;
+  --navy-panel:#16243e;
+  --navy-line:#22335a;
+  --orange:#e8792f;
+  --orange-soft:#f0a15f;
+  --cream:#eee9df;
+  --slate:#8ea0c2;
+  --slate-dim:#5b6b8c;
+  --ok:#5fbf8f;
+  --bad:#e2665c;
+  font-size:16px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--navy-deep);
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.mono,.nav-label,.badge,button{font-family:'Space Grotesk',sans-serif;}
+code,pre,.code-block,.tag{font-family:'JetBrains Mono',monospace;}
+
+.app{display:flex; min-height:100vh;}
+.rail{
+  width:260px; flex-shrink:0;
+  background:var(--navy);
+  border-right:1px solid var(--navy-line);
+  padding:28px 18px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{font-size:.95rem; color:var(--orange-soft); font-weight:600; margin-bottom:4px;}
+.brand-sub{font-size:.75rem; color:var(--slate-dim); margin-bottom:26px; line-height:1.4;}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+.step-btn{
+  display:flex; align-items:center; gap:10px;
+  width:100%; text-align:left; background:none; border:none; color:var(--slate);
+  padding:10px 10px; border-radius:8px; cursor:pointer; font-size:.83rem;
+  font-family:'Inter',sans-serif; font-weight:500;
+  transition:background .15s, color .15s;
+}
+.step-btn .num{font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--slate-dim); width:44px; flex-shrink:0;}
+.step-btn:hover{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active{background:var(--navy-panel); color:var(--cream);}
+.step-btn.active .num{color:var(--orange);}
+.step-btn.done .num::after{content:'✓'; margin-left:3px; color:var(--ok);}
+.rail-progress{margin-top:22px; padding-top:16px; border-top:1px solid var(--navy-line);}
+.bar{height:4px; background:var(--navy-line); border-radius:2px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--orange); width:0%; transition:width .3s;}
+.rail-progress span{font-size:.7rem; color:var(--slate-dim); display:block; margin-top:6px;}
+
+.main{flex:1; min-width:0; padding:44px 56px 90px; max-width:900px;}
+.eyebrow{color:var(--orange); font-size:.8rem; font-weight:600; letter-spacing:.02em; margin:0 0 8px;}
+h1.title{font-size:2.1rem; margin:0 0 6px; line-height:1.15;}
+.subtitle{color:var(--slate); font-size:1rem; max-width:64ch; margin:0 0 30px; line-height:1.55;}
+
+.level-tabs{display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap;}
+.level-tab{
+  padding:7px 14px; border-radius:20px; border:1px solid var(--navy-line);
+  background:transparent; color:var(--slate); font-size:.8rem; cursor:pointer;
+  font-family:'Inter',sans-serif; font-weight:500;
+}
+.level-tab.active{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+.prose{color:#d9d4c8; line-height:1.7; font-size:.98rem; margin-bottom:16px;}
+.prose strong{color:var(--cream);}
+.prose ul{padding-left:20px; margin:10px 0;}
+.prose li{margin-bottom:6px;}
+
+.code-block{
+  background:#0a1120; border:1px solid var(--navy-line); border-radius:10px;
+  padding:16px 18px; margin:18px 0; overflow-x:auto; font-size:.84rem; line-height:1.6;
+  color:#c8d4ea; white-space:pre;
+}
+.code-block .cm{color:#5b6b8c;}
+.code-block .kw{color:var(--orange-soft);}
+.code-block .ty{color:#7fb3e8;}
+.code-block .st{color:#a8d18d;}
+
+.callout{
+  border-left:3px solid var(--orange); background:var(--navy-panel);
+  padding:12px 16px; border-radius:0 8px 8px 0; margin:18px 0; font-size:.88rem; color:#d9d4c8;
+}
+.callout b{color:var(--orange-soft);}
+
+.qa{margin-top:34px; border-top:1px solid var(--navy-line); padding-top:24px;}
+.qa-label{color:var(--slate-dim); font-size:.75rem; font-weight:600; margin-bottom:12px;}
+.q-block{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.q-text{font-size:.95rem; margin-bottom:14px; color:var(--cream);}
+.q-opts{display:flex; flex-direction:column; gap:8px;}
+.opt{
+  text-align:left; padding:10px 14px; border-radius:8px; border:1px solid var(--navy-line);
+  background:var(--navy); color:var(--cream); font-size:.88rem; cursor:pointer; font-family:'Inter',sans-serif;
+}
+.opt:hover{border-color:var(--slate-dim);}
+.opt.correct{border-color:var(--ok); background:rgba(95,191,143,.12); color:var(--ok);}
+.opt.wrong{border-color:var(--bad); background:rgba(226,102,92,.12); color:var(--bad);}
+.opt[disabled]{cursor:default;}
+.q-fb{margin-top:12px; font-size:.85rem; color:var(--slate); display:none;}
+.q-fb.show{display:block;}
+
+.practice-open{background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; padding:20px; margin-bottom:14px;}
+.practice-open textarea{
+  width:100%; min-height:80px; background:var(--navy-deep); color:var(--cream);
+  border:1px solid var(--navy-line); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace;
+  font-size:.82rem; resize:vertical;
+}
+.practice-open .hint-btn{margin-top:8px; background:none; border:none; color:var(--orange-soft); font-size:.8rem; cursor:pointer; padding:0;}
+.hint-text{margin-top:8px; font-size:.83rem; color:var(--slate); display:none;}
+.hint-text.show{display:block;}
+
+.nav-bottom{display:flex; justify-content:space-between; margin-top:40px;}
+.nav-btn{
+  padding:11px 20px; border-radius:8px; border:1px solid var(--navy-line); background:var(--navy-panel);
+  color:var(--cream); font-size:.85rem; cursor:pointer; font-weight:500;
+}
+.nav-btn.primary{background:var(--orange); border-color:var(--orange); color:var(--navy-deep); font-weight:600;}
+.nav-btn:disabled{opacity:.35; cursor:default;}
+
+.quiz-score{font-size:2.2rem; font-weight:700; color:var(--orange); margin-bottom:4px;}
+.quiz-progress{color:var(--slate-dim); font-size:.85rem; margin-bottom:24px;}
+
+@media (max-width: 860px){
+  .app{flex-direction:column;}
+  .rail{width:100%; height:auto; position:relative; padding:16px; overflow-x:auto;}
+  .steps{flex-direction:row; overflow-x:auto;}
+  .step-btn{white-space:nowrap;}
+  .rail-progress{display:none;}
+  .main{padding:30px 20px 60px; max-width:100%;}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="brand">CLASES Y OBJETOS · JAVA</div>
+    <div class="brand-sub">Unidad 2.4 — Programación I<br>De cero a experto</div>
+    <ul class="steps" id="steps"></ul>
+    <div class="rail-progress">
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <span id="progressLabel">0% completado</span>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const TOPICS = [
+{
+  id:'2.4', title:'Construcción de clases y objetos',
+  subtitle:'La base de la Programación Orientada a Objetos: cómo Java pasa de "código suelto" a "moldes que crean cosas".',
+  levels:{
+    principiante:`<p>Hasta ahora quizás escribías instrucciones sueltas. En Java, <strong>todo</strong> vive dentro de una clase — no existe código "flotando" fuera de una. Una <strong>clase</strong> es un molde o plano, y un <strong>objeto</strong> es una cosa concreta construida con ese molde.</p>
+    <p>Ejemplo del mundo real: la clase <code>Perro</code> es el plano ("todo perro tiene nombre y raza, y puede ladrar"). Cada perro individual que creas (Firulais, Toby...) es un objeto — una instancia de esa clase.</p>`,
+    intermedio:`<p>Una clase agrupa <strong>estado</strong> (atributos) y <strong>comportamiento</strong> (métodos) bajo un mismo nombre. Un objeto es una <em>instancia</em> de esa clase: existe en memoria (en el heap de la JVM) con sus propios valores para los atributos, aunque comparte el comportamiento definido en la clase.</p>`,
+    experto:`<p>En términos de la JVM: la clase es metadata cargada una sola vez por el <em>ClassLoader</em> (bytecode, layout de campos, tabla de métodos); cada <code>new</code> reserva un bloque en el heap con ese layout y devuelve una referencia. Múltiples objetos de la misma clase comparten la misma tabla de métodos pero tienen copias independientes de sus campos de instancia — la POO es, en el fondo, una forma disciplinada de organizar memoria y despacho de funciones.</p>`
+  },
+  code:`<span class="cm">// la CLASE es el plano</span>
+<span class="kw">public class</span> Perro {
+    <span class="ty">String</span> nombre;
+    <span class="ty">String</span> raza;
+
+    <span class="kw">void</span> ladrar() {
+        System.out.println(nombre + <span class="st">" dice: ¡Guau!"</span>);
+    }
+}
+
+<span class="cm">// los OBJETOS son instancias concretas del plano</span>
+Perro firulais = <span class="kw">new</span> Perro();
+firulais.nombre = <span class="st">"Firulais"</span>;
+firulais.raza = <span class="st">"Labrador"</span>;
+firulais.ladrar(); <span class="cm">// Firulais dice: ¡Guau!</span>
+
+Perro toby = <span class="kw">new</span> Perro();
+toby.nombre = <span class="st">"Toby"</span>;
+toby.ladrar(); <span class="cm">// Toby dice: ¡Guau!</span>
+<span class="cm">// firulais y toby son objetos distintos, cada uno con su propio estado</span>`,
+  callout:'Regla de oro: en Java <b>una clase = un archivo .java</b> (por convención, el archivo se llama igual que la clase pública que contiene, ej. <code>Perro.java</code>).',
+  quiz:{q:'¿Cuál es la relación correcta entre clase y objeto?',
+    opts:['Son sinónimos, se puede usar cualquiera de los dos términos','La clase es el plano; el objeto es una instancia concreta creada a partir de ese plano','El objeto es el plano; la clase es la instancia','Una clase solo puede tener un objeto asociado'],
+    correct:1,
+    fb:'Correcto: la clase define la estructura y el comportamiento; cada new crea un objeto independiente que sigue ese plano.'}
+},
+{
+  id:'2.4.1', title:'Definición de una clase',
+  subtitle:'La sintaxis exacta para declarar una clase en Java, y las reglas del compilador alrededor de ella.',
+  levels:{
+    principiante:`<p>Para definir una clase escribes la palabra <code>class</code>, seguida del nombre que tú elijas, y luego llaves <code>{ }</code> que contienen todo lo que pertenece a esa clase.</p>
+    <p>Convención: el nombre de la clase se escribe con <strong>PascalCase</strong> (cada palabra empieza en mayúscula): <code>CuentaBancaria</code>, <code>Estudiante</code>, <code>ProductoDelInventario</code>.</p>`,
+    intermedio:`<p>La forma general es: <code>[modificador de acceso] class NombreDeClase { ... }</code>. El modificador más común a nivel de clase de nivel superior es <code>public</code> (o ninguno, que da acceso solo dentro del mismo paquete). Java exige que, si una clase es <code>public</code>, el archivo se llame exactamente igual que la clase, con extensión <code>.java</code>.</p>`,
+    experto:`<p>Un archivo <code>.java</code> puede contener varias clases, pero a lo sumo una <code>public</code> (top-level). El compilador genera un archivo <code>.class</code> separado por cada clase (incluyendo clases anidadas, con nombres como <code>Externa$Interna.class</code>). El modificador de clase también puede ser <code>final</code> (no heredable), <code>abstract</code> (no instanciable directamente), o combinarse con interfaces mediante <code>implements</code>.</p>`
+  },
+  code:`<span class="cm">// archivo: Estudiante.java</span>
+<span class="kw">public class</span> Estudiante {
+    <span class="cm">// todo el contenido de la clase va aquí dentro</span>
+}
+
+<span class="cm">// una clase "de paquete" (sin modificador) — solo visible dentro del mismo paquete</span>
+<span class="kw">class</span> Ayudante {
+    <span class="cm">// ...</span>
+}
+
+<span class="cm">// ERROR si el archivo NO se llama Estudiante.java:</span>
+<span class="cm">// "class Estudiante is public, should be declared in a file named Estudiante.java"</span>`,
+  callout:'Un archivo puede tener varias clases, pero <b>máximo una</b> puede ser <code>public</code>, y su nombre debe coincidir exactamente (mayúsculas incluidas) con el del archivo.',
+  quiz:{q:'¿Qué requisito exige Java para una clase declarada como public?',
+    opts:['Debe tener al menos un método','El nombre del archivo .java debe coincidir exactamente con el nombre de la clase','Debe heredar de otra clase obligatoriamente','No puede tener atributos privados'],
+    correct:1,
+    fb:'Correcto: si la clase es public, el archivo debe llamarse igual (Estudiante.java para class Estudiante).'}
+},
+{
+  id:'2.4.1.1', title:'Miembros de una clase',
+  subtitle:'Todo lo que puede vivir dentro de las llaves de una clase: atributos, métodos, constructores y más.',
+  levels:{
+    principiante:`<p>Dentro de una clase puedes declarar varias cosas, llamadas en conjunto <strong>miembros</strong> de la clase:</p>
+    <ul>
+      <li><strong>Atributos</strong> (o campos): los datos que describen al objeto.</li>
+      <li><strong>Métodos</strong>: las acciones que el objeto puede realizar.</li>
+      <li><strong>Constructores</strong>: el método especial que inicializa un objeto nuevo.</li>
+    </ul>`,
+    intermedio:`<p>Además de atributos, métodos y constructores, una clase puede contener: <strong>bloques de inicialización</strong> (estáticos o de instancia), <strong>clases anidadas</strong> (una clase dentro de otra), y <strong>constantes</strong> (atributos <code>static final</code>). Cada miembro tiene su propio modificador de acceso independiente.</p>`,
+    experto:`<p>El orden textual de los miembros no afecta la semántica (salvo el orden de ejecución de bloques de inicialización de instancia entre sí y con el constructor). Los miembros <code>static</code> pertenecen a la clase (una sola copia compartida por todos los objetos y accesible sin instancia); los miembros de instancia pertenecen a cada objeto individual. Esta distinción static/instancia es la que determina si un miembro se guarda en el área de métodos de la JVM o en cada bloque del heap.</p>`
+  },
+  code:`<span class="kw">public class</span> CuentaBancaria {
+
+    <span class="cm">// 1. ATRIBUTO estático (compartido por todos los objetos)</span>
+    <span class="kw">static</span> <span class="ty">int</span> totalCuentasCreadas = <span class="st">0</span>;
+
+    <span class="cm">// 2. ATRIBUTOS de instancia (cada objeto tiene los suyos)</span>
+    <span class="kw">private</span> <span class="ty">String</span> titular;
+    <span class="kw">private</span> <span class="ty">double</span> saldo;
+
+    <span class="cm">// 3. CONSTRUCTOR</span>
+    <span class="kw">public</span> CuentaBancaria(<span class="ty">String</span> titular) {
+        <span class="kw">this</span>.titular = titular;
+        <span class="kw">this</span>.saldo = <span class="st">0</span>;
+        totalCuentasCreadas++;
+    }
+
+    <span class="cm">// 4. MÉTODO</span>
+    <span class="kw">public void</span> depositar(<span class="ty">double</span> monto) {
+        saldo += monto;
+    }
+
+    <span class="cm">// 5. MÉTODO getter</span>
+    <span class="kw">public</span> <span class="ty">double</span> getSaldo() {
+        <span class="kw">return</span> saldo;
+    }
+}`,
+  callout:'Los miembros <code>static</code> pertenecen a la <b>clase</b> (una sola copia, ej. <code>totalCuentasCreadas</code>); los miembros normales pertenecen a <b>cada objeto</b> por separado.',
+  quiz:{q:'¿Cuál de estas opciones describe correctamente a totalCuentasCreadas en el ejemplo?',
+    opts:['Es un atributo de instancia, cada objeto tiene su propia copia','Es un atributo estático, compartido por todos los objetos de la clase','Es un método','Es un constructor'],
+    correct:1,
+    fb:'Correcto: al estar marcado static, existe una sola copia de esa variable, compartida por todos los objetos CuentaBancaria.'}
+},
+{
+  id:'2.4.1.2', title:'Declaración de atributos',
+  subtitle:'Los datos que definen el estado de un objeto: tipo, nombre, visibilidad y valor inicial.',
+  levels:{
+    principiante:`<p>Un atributo se declara igual que cualquier variable: <code>tipo nombre;</code>. La diferencia es dónde vive: directamente dentro del cuerpo de la clase (no dentro de un método). Cada objeto que crees tendrá su propia copia de ese atributo, con su propio valor.</p>`,
+    intermedio:`<p>La forma completa de un atributo es: <code>[modificador de acceso] [static] [final] tipo nombre [= valorInicial];</code>. Si no se asigna un valor inicial explícito, Java le da un <strong>valor por defecto</strong> según el tipo: <code>0</code> para numéricos, <code>false</code> para <code>boolean</code>, <code>'\\u0000'</code> para <code>char</code>, y <code>null</code> para cualquier tipo de referencia (String, arreglos, objetos).</p>
+    <p>Buena práctica: declarar los atributos como <code>private</code> y exponer acceso controlado mediante getters/setters (encapsulamiento).</p>`,
+    experto:`<p>Los valores por defecto solo aplican a <strong>campos</strong> (atributos), nunca a variables locales dentro de un método — una variable local sin inicializar produce un error de compilación ("variable might not have been initialized") si se intenta usar. Los atributos <code>final</code> deben inicializarse exactamente una vez, ya sea en su declaración, en un bloque de inicialización de instancia, o en cada constructor — el compilador verifica "definite assignment" para garantizar que no queden sin asignar en ningún camino posible.</p>`
+  },
+  code:`<span class="kw">public class</span> Producto {
+
+    <span class="cm">// atributo con modificador private + tipo + nombre</span>
+    <span class="kw">private</span> <span class="ty">String</span> nombre;
+
+    <span class="cm">// atributo con valor inicial explícito</span>
+    <span class="kw">private</span> <span class="ty">double</span> precio = <span class="st">0.0</span>;
+
+    <span class="cm">// atributo sin valor inicial: Java lo pone en 0 automáticamente</span>
+    <span class="kw">private</span> <span class="ty">int</span> cantidadEnStock;
+
+    <span class="cm">// atributo booleano: Java lo pone en false por defecto</span>
+    <span class="kw">private</span> <span class="ty">boolean</span> disponible;
+
+    <span class="cm">// atributo de referencia sin inicializar: Java lo pone en null</span>
+    <span class="kw">private</span> <span class="ty">String</span> categoria;
+
+    <span class="cm">// constante de clase: static + final, va en MAYÚSCULAS por convención</span>
+    <span class="kw">static final</span> <span class="ty">double</span> IVA = <span class="st">0.07</span>;
+}`,
+  callout:'Convención de nombres: los atributos se escriben en <b>camelCase</b> como las variables normales (<code>precioUnitario</code>), pero las constantes (<code>static final</code>) se escriben en <b>MAYÚSCULAS_CON_GUION_BAJO</b>.',
+  quiz:{q:'Si declaras private int cantidad; sin asignarle ningún valor, ¿qué valor tendrá por defecto?',
+    opts:['null','Un valor aleatorio de memoria','0','Error de compilación por no inicializar'],
+    correct:2,
+    fb:'Correcto: los atributos numéricos no inicializados reciben automáticamente el valor 0 (esto solo aplica a atributos de clase, no a variables locales).'}
+}
+];
+
+const FINAL_QUIZ = [
+{q:'¿Qué es una clase en Java?',opts:['Una variable especial','Un plano o molde que define atributos y métodos para crear objetos','Un tipo de método estático','Un archivo de configuración'],correct:1},
+{q:'¿Qué es un objeto respecto a una clase?',opts:['Es lo mismo que una clase','Es una instancia concreta creada a partir del plano de la clase','Es un tipo de atributo','Es un archivo .class'],correct:1},
+{q:'Si una clase es public, ¿qué exige Java sobre el nombre del archivo?',opts:['No hay ninguna exigencia','El archivo debe llamarse igual que la clase, con extensión .java','El archivo debe empezar con minúscula','El archivo debe llamarse Main.java siempre'],correct:1},
+{q:'¿Cuáles son miembros típicos de una clase?',opts:['Solo atributos','Solo métodos','Atributos, métodos y constructores, entre otros','Solo constructores'],correct:2},
+{q:'Un atributo marcado como static...',opts:['Tiene una copia independiente por cada objeto','Es compartido por todos los objetos de la clase (una sola copia)','No puede tener valor inicial','Solo puede ser private'],correct:1},
+{q:'¿Cómo se llama la convención de nombres para clases en Java?',opts:['camelCase','snake_case','PascalCase (cada palabra inicia en mayúscula)','MAYÚSCULAS todo el nombre'],correct:2},
+{q:'Un atributo private String categoria; sin inicializar, ¿qué valor tiene por defecto?',opts:['Una cadena vacía ""','null','0','Error de compilación'],correct:1},
+{q:'¿Cuál es la buena práctica recomendada para declarar atributos según el encapsulamiento?',opts:['Declararlos siempre public para acceso directo','Declararlos private y exponer acceso mediante métodos (getters/setters)','Declararlos siempre static','No usar atributos, solo variables locales'],correct:1},
+{q:'¿Cuántas clases public de nivel superior puede tener un archivo .java?',opts:['Ninguna','Como máximo una','Exactamente dos','Ilimitadas'],correct:1},
+{q:'Un atributo static final se usa típicamente para...',opts:['Guardar el estado que cambia por objeto','Declarar una constante compartida por toda la clase','Declarar un constructor alternativo','Declarar un método sin retorno'],correct:1}
+];
+
+let current = 0;
+const completed = new Set();
+let finalAnswered = new Array(FINAL_QUIZ.length).fill(false);
+let finalCorrectCount = 0;
+
+const stepsEl = document.getElementById('steps');
+function renderSteps(){
+  stepsEl.innerHTML = '';
+  TOPICS.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className = 'step-btn' + (i===current?' active':'') + (completed.has(i)?' done':'');
+    b.innerHTML = `<span class="num">${t.id}</span><span>${t.title}</span>`;
+    b.onclick = ()=>{ current = i; render(); };
+    stepsEl.appendChild(b);
+  });
+  const qb = document.createElement('button');
+  qb.className = 'step-btn' + (current===TOPICS.length?' active':'') + (completed.has(TOPICS.length)?' done':'');
+  qb.innerHTML = `<span class="num">★</span><span>Quiz final</span>`;
+  qb.onclick = ()=>{ current = TOPICS.length; render(); };
+  stepsEl.appendChild(qb);
+  const pct = Math.round((completed.size/(TOPICS.length+1))*100);
+  document.getElementById('barFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'% completado';
+}
+
+function renderTopic(idx){
+  const t = TOPICS[idx];
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="eyebrow">${t.id}</div>
+    <h1 class="title">${t.title}</h1>
+    <p class="subtitle">${t.subtitle}</p>
+    <div class="level-tabs">
+      <button class="level-tab active" data-l="principiante">Principiante</button>
+      <button class="level-tab" data-l="intermedio">Intermedio</button>
+      <button class="level-tab" data-l="experto">Experto</button>
+    </div>
+    <div class="panel active" data-p="principiante"><div class="prose">${t.levels.principiante}</div></div>
+    <div class="panel" data-p="intermedio"><div class="prose">${t.levels.intermedio}</div></div>
+    <div class="panel" data-p="experto"><div class="prose">${t.levels.experto}</div></div>
+    <div class="code-block">${t.code}</div>
+    <div class="callout">${t.callout}</div>
+    <div class="qa">
+      <div class="qa-label">PREGUNTA DE PRÁCTICA</div>
+      <div class="q-block">
+        <div class="q-text">${t.quiz.q}</div>
+        <div class="q-opts" id="topicOpts"></div>
+        <div class="q-fb" id="topicFb"></div>
+      </div>
+      <div class="practice-open">
+        <div class="q-text" style="margin-bottom:8px;">Reto abierto: escribe (a mano, en el recuadro) tu propia versión del ejemplo anterior cambiando algo — un tipo, un nombre, o agregando un atributo nuevo.</div>
+        <textarea placeholder="// escribe tu código aquí..."></textarea>
+        <button class="hint-btn" id="hintBtn">Ver una pista</button>
+        <div class="hint-text" id="hintText">Vuelve a leer el bloque de código de esta sección y cambia un tipo de dato, un nombre de atributo, o agrega uno nuevo con su valor por defecto — no hay una única respuesta correcta, el objetivo es practicar la sintaxis.</div>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn" ${idx===0?'disabled':''}>← Anterior</button>
+      <button class="nav-btn primary" id="nextBtn">${idx===TOPICS.length-1?'Ir al quiz final →':'Siguiente →'}</button>
+    </div>
+  `;
+  main.querySelectorAll('.level-tab').forEach(tab=>{
+    tab.onclick = ()=>{
+      main.querySelectorAll('.level-tab').forEach(x=>x.classList.remove('active'));
+      main.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      tab.classList.add('active');
+      main.querySelector(`.panel[data-p="${tab.dataset.l}"]`).classList.add('active');
+    };
+  });
+  const optsEl = document.getElementById('topicOpts');
+  t.quiz.opts.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.onclick = ()=>{
+      const buttons = optsEl.querySelectorAll('.opt');
+      buttons.forEach(x=>x.disabled=true);
+      if(i===t.quiz.correct){ b.classList.add('correct'); }
+      else { b.classList.add('wrong'); buttons[t.quiz.correct].classList.add('correct'); }
+      const fb = document.getElementById('topicFb');
+      fb.textContent = t.quiz.fb; fb.classList.add('show');
+      completed.add(idx); renderSteps();
+    };
+    optsEl.appendChild(b);
+  });
+  document.getElementById('hintBtn').onclick = ()=>{
+    document.getElementById('hintText').classList.toggle('show');
+  };
+  document.getElementById('prevBtn').onclick = ()=>{ current--; render(); };
+  document.getElementById('nextBtn').onclick = ()=>{ current++; render(); };
+}
+
+function renderFinalQuiz(){
+  const main = document.getElementById('main');
+  const answeredCount = finalAnswered.filter(Boolean).length;
+  main.innerHTML = `
+    <div class="eyebrow">EVALUACIÓN FINAL</div>
+    <h1 class="title">Quiz final — 10 preguntas</h1>
+    <p class="subtitle">Repasa todo lo visto en 2.4, 2.4.1, 2.4.1.1 y 2.4.1.2. Puedes responder en cualquier orden.</p>
+    <div class="quiz-score">${finalCorrectCount} / ${FINAL_QUIZ.length}</div>
+    <div class="quiz-progress">${answeredCount} de ${FINAL_QUIZ.length} respondidas</div>
+    <div id="finalList"></div>
+    <div class="nav-bottom">
+      <button class="nav-btn" id="prevBtn">← Anterior</button>
+      <span></span>
+    </div>
+  `;
+  const list = document.getElementById('finalList');
+  FINAL_QUIZ.forEach((q,i)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-text">${i+1}. ${q.q}</div><div class="q-opts"></div>`;
+    const optsEl = block.querySelector('.q-opts');
+    q.opts.forEach((opt,j)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      if(finalAnswered[i]){
+        b.disabled = true;
+        if(j===q.correct) b.classList.add('correct');
+      }
+      b.onclick = ()=>{
+        if(finalAnswered[i]) return;
+        finalAnswered[i] = true;
+        const buttons = optsEl.querySelectorAll('.opt');
+        buttons.forEach(x=>x.disabled=true);
+        if(j===q.correct){ b.classList.add('correct'); finalCorrectCount++; }
+        else { b.classList.add('wrong'); buttons[q.correct].classList.add('correct'); }
+        completed.add(TOPICS.length); renderSteps();
+        renderFinalQuiz();
+      };
+      optsEl.appendChild(b);
+    });
+    list.appendChild(block);
+  });
+  document.getElementById('prevBtn').onclick = ()=>{ current = TOPICS.length-1; render(); };
+}
+
+function render(){
+  renderSteps();
+  if(current < TOPICS.length) renderTopic(current);
+  else renderFinalQuiz();
+  window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
